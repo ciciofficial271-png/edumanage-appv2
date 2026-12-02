@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="EduManage" />
-  <title>EduManage - Nilai, Rapor, Jurnal, Kalender & Mading</title>
+  <title>EduManage - Nilai, Rapor, Jurnal, Kalender, Mading & Berkas Pribadi</title>
 
   <!-- CDN Tailwind CSS & Pustaka Pendukung -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -151,7 +151,7 @@
     }
 
     @media (min-width: 1024px) {
-      section > .grid.grid-cols-2 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+      section > .grid.grid-cols-2 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
     }
 
     section > .grid.grid-cols-1.lg\:grid-cols-3 {
@@ -225,6 +225,11 @@
       -webkit-appearance: none;
       margin: 0;
     }
+
+    .dropzone-active {
+      border-color: #4f46e5 !important;
+      background-color: #eef2ff !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden">
@@ -256,7 +261,7 @@
         </div>
         <div>
           <h1 class="font-bold text-base text-white">EduManage</h1>
-          <p class="text-xs text-indigo-300">Nilai, Rapor, Jurnal & Mading</p>
+          <p class="text-xs text-indigo-300">Nilai, Rapor, Jurnal & Berkas</p>
         </div>
       </div>
       <button type="button" onclick="toggleSidebar()" class="md:hidden p-1.5 rounded-lg text-indigo-300 hover:bg-indigo-900" aria-label="Tutup Menu">
@@ -307,6 +312,11 @@
         <i data-lucide="palette" class="w-4 h-4"></i>
         <span>Ekstrakurikuler Mading</span>
         <span id="sidebarMadingCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button type="button" onclick="switchMainView('berkas')" id="nav-berkas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium">
+        <i data-lucide="folder-open" class="w-4 h-4"></i>
+        <span>Berkas Pribadi</span>
+        <span id="sidebarVaultCount" class="ml-auto text-xs bg-indigo-800 text-indigo-200 px-2 py-0.5 rounded-full">0</span>
       </button>
     </nav>
 
@@ -382,9 +392,12 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl md:text-2xl font-bold text-slate-900">Dashboard Ringkasan</h2>
-            <p class="text-sm text-slate-500">Ringkasan kelas reguler, perilaku siswa, jurnal mengajar, agenda kalender, dan mading.</p>
+            <p class="text-sm text-slate-500">Ringkasan kelas reguler, perilaku siswa, jurnal mengajar, agenda kalender, mading & berkas pribadi.</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="switchMainView('berkas')" class="bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i> Berkas Pribadi
+            </button>
             <button type="button" onclick="openJournalModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-1.5">
               <i data-lucide="book-plus" class="w-4 h-4"></i> Catat Jurnal
             </button>
@@ -397,26 +410,30 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 md:gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <span class="text-xs text-slate-500">Total Kelas Reguler</span>
-            <p id="kpiTotalClasses" class="text-2xl font-bold mt-1">0 Kelas</p>
+            <p id="kpiTotalClasses" class="text-xl font-bold mt-1">0 Kelas</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <span class="text-xs text-slate-500">Total Siswa Reguler</span>
-            <p id="kpiTotalStudents" class="text-2xl font-bold mt-1">0 Siswa</p>
+            <p id="kpiTotalStudents" class="text-xl font-bold mt-1">0 Siswa</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <span class="text-xs text-slate-500">Rata-rata Nilai Akhir</span>
-            <p id="kpiAvgScore" class="text-2xl font-bold mt-1">0.0</p>
+            <p id="kpiAvgScore" class="text-xl font-bold mt-1">0.0</p>
           </div>
           <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <span class="text-xs text-slate-500">Pertemuan Jurnal</span>
-            <p id="kpiTotalJournals" class="text-2xl font-bold mt-1 text-emerald-700">0 Catatan</p>
+            <p id="kpiTotalJournals" class="text-xl font-bold mt-1 text-emerald-700">0 Catatan</p>
           </div>
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 col-span-2 lg:col-span-1">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
             <span class="text-xs text-slate-500">Total Karya Mading</span>
-            <p id="kpiTotalMading" class="text-2xl font-bold mt-1">0 Karya</p>
+            <p id="kpiTotalMading" class="text-xl font-bold mt-1">0 Karya</p>
+          </div>
+          <div onclick="switchMainView('berkas')" class="bg-white p-4 rounded-2xl border border-slate-200 hover:border-amber-400 cursor-pointer">
+            <span class="text-xs text-slate-500">Berkas Pribadi</span>
+            <p id="kpiTotalVault" class="text-xl font-bold mt-1 text-amber-700">0 Item</p>
           </div>
         </div>
 
@@ -783,8 +800,131 @@
         </div>
       </section>
 
+      <!-- HALAMAN 6: BERKAS PRIBADI (TANPA BATAS, SEMUA FORMAT & FOLDER BERTINGKAT) -->
+      <section id="view-berkas" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-slate-900">Berkas Pribadi</h2>
+            <p class="text-sm text-slate-500">Simpan dokumen, modul ajar, soal, video, arsip ZIP, atau berkas dalam format apa pun tanpa batas & atur dalam folder.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openCreateFolderModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i> Folder Baru
+            </button>
+            <label class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-2xs">
+              <i data-lucide="file-up" class="w-4 h-4"></i> Unggah Berkas (Semua Format)
+              <input type="file" id="vaultFileInput" multiple onchange="handleVaultFilesSelected(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Baris Navigasi Breadcrumb, Pencarian & Info Kapasitas -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="vaultBreadcrumb" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold"></div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="vaultSearchInput" oninput="renderVaultView()" placeholder="Cari nama berkas / folder..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl w-52" />
+              <select id="vaultTypeFilter" onchange="renderVaultView()" class="px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 font-medium">
+                <option value="all">Semua Tipe</option>
+                <option value="folder">Folder Saja</option>
+                <option value="document">Dokumen (PDF/Word/Excel/PPT)</option>
+                <option value="image">Gambar / Foto</option>
+                <option value="media">Audio / Video</option>
+                <option value="archive">Arsip & Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
+            <div class="flex items-center gap-3">
+              <span>Isi Folder Ini: <b id="vaultCurrentStats" class="text-slate-800">0 Folder, 0 Berkas</b></span>
+              <span>•</span>
+              <span>Total Seluruh Berkas: <b id="vaultTotalSizeText" class="text-indigo-700">0 B</b> (<b id="vaultTotalCountText">0</b> item)</span>
+            </div>
+            <span class="text-emerald-700 font-medium">Penyimpanan IndexedDB Tanpa Batas Kuota 5MB</span>
+          </div>
+        </div>
+
+        <!-- Area Drag & Drop Unggah Cepat -->
+        <div
+          id="vaultDropzone"
+          ondragover="handleVaultDragOver(event)"
+          ondragleave="handleVaultDragLeave(event)"
+          ondrop="handleVaultDrop(event)"
+          class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-5 text-center transition cursor-pointer hover:border-indigo-400"
+          onclick="document.getElementById('vaultFileInput').click()"
+        >
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <div class="text-left">
+              <p class="text-xs font-bold text-slate-800">Tarik & Lepas berkas apa saja ke sini, atau klik untuk memilih banyak file sekaligus</p>
+              <p class="text-[11px] text-slate-500">Mendukung PDF, DOCX, XLSX, PPTX, JPG, PNG, MP4, MP3, ZIP, RAR, TXT, dan semua ekstensi lainnya tanpa batas jumlah.</p>
+            </div>
+          </div>
+          <div id="vaultUploadProgressBox" class="hidden mt-3 pt-3 border-t border-slate-100 text-xs font-semibold text-indigo-700"></div>
+        </div>
+
+        <!-- Daftar Folder & Berkas -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4 font-semibold">Nama Folder / Berkas</th>
+                  <th class="py-3 px-3 font-semibold">Format / Tipe</th>
+                  <th class="py-3 px-3 font-semibold text-right">Ukuran</th>
+                  <th class="py-3 px-3 font-semibold">Tanggal Diunggah</th>
+                  <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="vaultItemsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </div>
   </main>
+
+  <!-- MODAL BUAT / GANTI NAMA FOLDER BERKAS PRIBADI -->
+  <div id="vaultFolderModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 id="vaultFolderModalTitle" class="font-bold text-slate-900">Buat Folder Baru</h3>
+        <button type="button" onclick="closeModal('vaultFolderModal')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <form onsubmit="saveVaultFolderForm(event)" class="space-y-3">
+        <input type="hidden" id="editVaultItemId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Folder / Berkas *</label>
+          <input type="text" id="vaultFolderNameInput" required placeholder="Contoh: Modul Ajar 2026 / Arsip Rapor" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('vaultFolderModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU BERKAS PRIBADI -->
+  <div id="vaultPreviewModal" class="fixed inset-0 bg-slate-900/75 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3 gap-2">
+        <div class="min-w-0">
+          <h3 id="vaultPreviewTitle" class="font-bold text-sm text-slate-900 truncate">Pratinjau Berkas</h3>
+          <p id="vaultPreviewMeta" class="text-[11px] text-slate-500">-</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btnVaultPreviewDownload" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">Unduh File</button>
+          <button type="button" onclick="closeVaultPreviewModal()" class="p-1.5 text-slate-500 hover:text-slate-800">✕</button>
+        </div>
+      </div>
+      <div id="vaultPreviewBody" class="min-h-[240px] flex items-center justify-center bg-slate-50 rounded-xl border border-slate-200 p-4"></div>
+    </div>
+  </div>
 
   <!-- MODAL PILIHAN EKSPOR NILAI -->
   <div id="exportOptionsModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
@@ -875,7 +1015,6 @@
       </div>
 
       <form onsubmit="saveSchoolSettingsForm(event)" class="space-y-3.5">
-        <!-- Mode Tampilan Kop -->
         <div class="flex flex-wrap items-center gap-4 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
           <span class="font-bold text-slate-700">Mode Kop:</span>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -888,7 +1027,6 @@
           </label>
         </div>
 
-        <!-- Mode Banner Kop Utuh -->
         <div id="kopBannerBox" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="flex items-center justify-between">
             <label class="text-xs font-semibold text-slate-700">Gambar Banner Kop Surat Utuh</label>
@@ -898,7 +1036,6 @@
           <input type="file" id="kopBannerInput" accept="image/*" onchange="previewCompressedImage(event, 'kopBannerPreview', 1200)" class="text-xs w-full" />
         </div>
 
-        <!-- Mode 2 Logo (Kiri & Kanan) -->
         <div id="kopTwoLogosBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
@@ -919,7 +1056,6 @@
           </div>
         </div>
 
-        <!-- Rich Editor Teks Kop (Bold, Size, Enter) -->
         <div id="kopRichEditorBox" class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="text-xs font-bold text-slate-800">Teks Kop Surat (Ketik Manual / Edit Hasil Impor)</label>
@@ -945,7 +1081,6 @@
           ></div>
         </div>
 
-        <!-- Pratinjau Langsung Kop Surat -->
         <div class="space-y-1">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pratinjau Kop Surat</span>
           <div id="kopLivePreviewArea" class="p-3 rounded-xl border border-slate-200 bg-white"></div>
@@ -1215,7 +1350,6 @@
       <img id="lightboxImage" alt="Pratinjau Gambar" src="" class="max-h-[70vh] w-auto mx-auto rounded-xl" />
     </div>
   </div>
-
   <script>
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1308,6 +1442,455 @@
     let currentClassSubTab = 'grades';
     let madingSubTab = 'roster';
 
+    // =========================================================================
+    // BERKAS PRIBADI (INDEXEDDB TANPA BATAS, SEMUA FORMAT & FOLDER BERTINGKAT)
+    // =========================================================================
+    const VAULT_DB_NAME = 'EduManagePersonalVaultDB';
+    const VAULT_STORE_NAME = 'vault_items';
+    let vaultDbInstance = null;
+    let currentVaultFolderId = null; // null = Folder Utama (Root)
+    let vaultPreviewObjectUrl = null;
+    let vaultSummaryCache = { totalItems: 0, totalBytes: 0 };
+
+    function openVaultDatabase() {
+      return new Promise((resolve, reject) => {
+        if (vaultDbInstance) { resolve(vaultDbInstance); return; }
+        const req = indexedDB.open(VAULT_DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(VAULT_STORE_NAME)) {
+            const store = db.createObjectStore(VAULT_STORE_NAME, { keyPath: 'id' });
+            store.createIndex('parentId', 'parentId', { unique: false });
+          }
+        };
+        req.onsuccess = e => {
+          vaultDbInstance = e.target.result;
+          resolve(vaultDbInstance);
+        };
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    async function vaultGetAllItems() {
+      const db = await openVaultDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
+        const store = tx.objectStore(VAULT_STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function vaultGetItemById(id) {
+      const db = await openVaultDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
+        const req = tx.objectStore(VAULT_STORE_NAME).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function vaultPutItem(item) {
+      const db = await openVaultDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+        tx.objectStore(VAULT_STORE_NAME).put(item);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function vaultDeleteItemsByIds(ids) {
+      const db = await openVaultDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(VAULT_STORE_NAME);
+        ids.forEach(id => store.delete(id));
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 1)) + ' ' + sizes[i];
+    }
+
+    function getFileExtension(filename) {
+      if (!filename || !filename.includes('.')) return '';
+      return filename.split('.').pop().toLowerCase();
+    }
+
+    function classifyVaultFile(item) {
+      if (item.kind === 'folder') return { category: 'folder', label: 'Folder', icon: 'folder', color: 'text-amber-600 bg-amber-50' };
+      const mime = (item.mimeType || '').toLowerCase();
+      const ext = getFileExtension(item.name);
+
+      if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) {
+        return { category: 'image', label: ext ? ext.toUpperCase() : 'Gambar', icon: 'image', color: 'text-emerald-600 bg-emerald-50' };
+      }
+      if (mime.startsWith('video/') || mime.startsWith('audio/') || ['mp4', 'mkv', 'avi', 'mov', 'webm', 'mp3', 'wav', 'ogg', 'm4a'].includes(ext)) {
+        return { category: 'media', label: ext ? ext.toUpperCase() : 'Media', icon: 'film', color: 'text-violet-600 bg-violet-50' };
+      }
+      if (
+        mime.includes('pdf') || mime.includes('word') || mime.includes('excel') || mime.includes('spreadsheet') ||
+        mime.includes('presentation') || mime.includes('powerpoint') || mime.startsWith('text/') ||
+        ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'ppt', 'pptx', 'txt', 'md', 'rtf', 'odt', 'ods', 'odp'].includes(ext)
+      ) {
+        return { category: 'document', label: ext ? ext.toUpperCase() : 'Dokumen', icon: 'file-text', color: 'text-indigo-600 bg-indigo-50' };
+      }
+      return { category: 'archive', label: ext ? ext.toUpperCase() : 'Berkas', icon: 'file-archive', color: 'text-slate-700 bg-slate-100' };
+    }
+
+    async function refreshVaultSummaryBadges() {
+      try {
+        const all = await vaultGetAllItems();
+        let totalBytes = 0;
+        all.forEach(it => { if (it.kind === 'file' && it.size) totalBytes += it.size; });
+        vaultSummaryCache = { totalItems: all.length, totalBytes };
+        setText('sidebarVaultCount', all.length);
+        setText('kpiTotalVault', `${all.length} Item`);
+        setText('vaultTotalCountText', all.length);
+        setText('vaultTotalSizeText', formatBytes(totalBytes));
+      } catch (e) {}
+    }
+
+    async function renderVaultView() {
+      const allItems = await vaultGetAllItems();
+      const itemsMap = new Map(allItems.map(it => [it.id, it]));
+
+      if (currentVaultFolderId && !itemsMap.has(currentVaultFolderId)) {
+        currentVaultFolderId = null;
+      }
+
+      // Bangun Breadcrumb dari Root ke Folder Saat Ini
+      const trail = [];
+      let cursor = currentVaultFolderId;
+      const visited = new Set();
+      while (cursor && itemsMap.has(cursor) && !visited.has(cursor)) {
+        visited.add(cursor);
+        const folderObj = itemsMap.get(cursor);
+        trail.unshift(folderObj);
+        cursor = folderObj.parentId || null;
+      }
+
+      let bcHtml = `<button type="button" onclick="navigateVaultFolder(null)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg ${currentVaultFolderId === null ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+        <i data-lucide="home" class="w-3.5 h-3.5"></i> Berkas Utama
+      </button>`;
+      trail.forEach((f, idx) => {
+        const isLast = idx === trail.length - 1;
+        bcHtml += `<span class="text-slate-400">/</span>
+          <button type="button" onclick="navigateVaultFolder('${f.id}')" class="px-2.5 py-1 rounded-lg ${isLast ? 'bg-indigo-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}">
+            ${escapeHtml(f.name)}
+          </button>`;
+      });
+      setHtml('vaultBreadcrumb', bcHtml);
+
+      const q = (el('vaultSearchInput')?.value || '').trim().toLowerCase();
+      const typeFilter = el('vaultTypeFilter')?.value || 'all';
+
+      // Jika sedang mencari teks, cari di seluruh folder; jika tidak, tampilkan isi folder aktif
+      let visibleItems = q
+        ? allItems.filter(it => it.name.toLowerCase().includes(q))
+        : allItems.filter(it => (it.parentId || null) === currentVaultFolderId);
+
+      if (typeFilter !== 'all') {
+        visibleItems = visibleItems.filter(it => classifyVaultFile(it).category === typeFilter);
+      }
+
+      // Urutkan: Folder di atas (A-Z), lalu File terbaru/A-Z
+      visibleItems.sort((a, b) => {
+        if (a.kind !== b.kind) return a.kind === 'folder' ? -1 : 1;
+        return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
+      });
+
+      const folderCount = visibleItems.filter(i => i.kind === 'folder').length;
+      const fileCount = visibleItems.filter(i => i.kind === 'file').length;
+      setText('vaultCurrentStats', `${folderCount} Folder, ${fileCount} Berkas`);
+
+      let totalBytes = 0;
+      allItems.forEach(it => { if (it.kind === 'file' && it.size) totalBytes += it.size; });
+      setText('vaultTotalCountText', allItems.length);
+      setText('vaultTotalSizeText', formatBytes(totalBytes));
+      setText('sidebarVaultCount', allItems.length);
+      setText('kpiTotalVault', `${allItems.length} Item`);
+
+      const tbody = el('vaultItemsTableBody');
+      if (!tbody) return;
+
+      if (visibleItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">
+          ${q ? 'Tidak ada berkas atau folder yang cocok dengan pencarian.' : 'Folder ini masih kosong. Klik <b>Folder Baru</b> atau <b>Unggah Berkas</b> di atas.'}
+        </td></tr>`;
+        refreshIconsSafe();
+        return;
+      }
+
+      tbody.innerHTML = visibleItems.map(item => {
+        const meta = classifyVaultFile(item);
+        const isFolder = item.kind === 'folder';
+        const childCount = isFolder ? allItems.filter(c => c.parentId === item.id).length : 0;
+        const parentFolder = q && item.parentId && itemsMap.has(item.parentId) ? itemsMap.get(item.parentId).name : (q ? 'Berkas Utama' : '');
+
+        return `<tr class="hover:bg-slate-50/90 transition">
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl ${meta.color} flex items-center justify-center shrink-0">
+                <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                ${isFolder
+                  ? `<button type="button" onclick="navigateVaultFolder('${item.id}')" class="font-bold text-slate-900 hover:text-indigo-600 text-left truncate block max-w-xs sm:max-w-md">${escapeHtml(item.name)}</button>`
+                  : `<button type="button" onclick="previewVaultFile('${item.id}')" class="font-semibold text-slate-800 hover:text-indigo-600 text-left truncate block max-w-xs sm:max-w-md">${escapeHtml(item.name)}</button>`
+                }
+                ${parentFolder ? `<span class="text-[10px] text-slate-400">Lokasi: ${escapeHtml(parentFolder)}</span>` : ''}
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.color}">${escapeHtml(meta.label)}</span>
+          </td>
+          <td class="py-3 px-3 text-right font-medium text-slate-600 whitespace-nowrap">
+            ${isFolder ? `${childCount} item` : formatBytes(item.size)}
+          </td>
+          <td class="py-3 px-3 text-slate-500 whitespace-nowrap">
+            ${formatDateIndo((item.createdAt || todayIso).slice(0, 10))}
+          </td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+            ${isFolder
+              ? `<button type="button" onclick="navigateVaultFolder('${item.id}')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold px-2.5 py-1 rounded-lg">Buka</button>`
+              : `<button type="button" onclick="previewVaultFile('${item.id}')" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold px-2.5 py-1 rounded-lg">Lihat</button>
+                 <button type="button" onclick="downloadVaultFile('${item.id}')" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold px-2.5 py-1 rounded-lg">Unduh</button>`
+            }
+            <button type="button" onclick="openRenameVaultItemModal('${item.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-2 py-1 rounded-lg">Ubah Nama</button>
+            <button type="button" onclick="deleteVaultItem('${item.id}')" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium px-2 py-1 rounded-lg">Hapus</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      refreshIconsSafe();
+    }
+
+    function navigateVaultFolder(folderId) {
+      currentVaultFolderId = folderId || null;
+      if (el('vaultSearchInput')) el('vaultSearchInput').value = '';
+      renderVaultView();
+    }
+
+    function openCreateFolderModal() {
+      setText('vaultFolderModalTitle', 'Buat Folder Baru');
+      if (el('editVaultItemId')) el('editVaultItemId').value = '';
+      if (el('vaultFolderNameInput')) el('vaultFolderNameInput').value = '';
+      openModal('vaultFolderModal');
+      setTimeout(() => el('vaultFolderNameInput')?.focus(), 60);
+    }
+
+    async function openRenameVaultItemModal(itemId) {
+      const item = await vaultGetItemById(itemId);
+      if (!item) return;
+      setText('vaultFolderModalTitle', item.kind === 'folder' ? 'Ubah Nama Folder' : 'Ubah Nama Berkas');
+      if (el('editVaultItemId')) el('editVaultItemId').value = item.id;
+      if (el('vaultFolderNameInput')) el('vaultFolderNameInput').value = item.name;
+      openModal('vaultFolderModal');
+      setTimeout(() => el('vaultFolderNameInput')?.focus(), 60);
+    }
+
+    async function saveVaultFolderForm(e) {
+      e.preventDefault();
+      const name = (el('vaultFolderNameInput')?.value || '').trim();
+      if (!name) return;
+      const editId = el('editVaultItemId')?.value || '';
+
+      if (editId) {
+        const existing = await vaultGetItemById(editId);
+        if (existing) {
+          existing.name = name;
+          await vaultPutItem(existing);
+        }
+      } else {
+        await vaultPutItem({
+          id: 'fld_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          kind: 'folder',
+          name,
+          parentId: currentVaultFolderId,
+          createdAt: new Date().toISOString()
+        });
+      }
+      closeModal('vaultFolderModal');
+      await renderVaultView();
+    }
+
+    async function processVaultFileList(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const progressBox = el('vaultUploadProgressBox');
+      if (progressBox) {
+        progressBox.classList.remove('hidden');
+        progressBox.textContent = `Menyimpan ${fileList.length} berkas ke penyimpanan lokal...`;
+      }
+
+      const files = Array.from(fileList);
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (progressBox) {
+          progressBox.textContent = `Mengunggah (${i + 1}/${files.length}): ${file.name} (${formatBytes(file.size)})...`;
+        }
+        await vaultPutItem({
+          id: 'fil_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 7),
+          kind: 'file',
+          name: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          size: file.size,
+          parentId: currentVaultFolderId,
+          blob: file,
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      if (progressBox) {
+        progressBox.textContent = `Berhasil menambahkan ${files.length} berkas!`;
+        setTimeout(() => { progressBox.classList.add('hidden'); }, 2500);
+      }
+      await renderVaultView();
+    }
+
+    async function handleVaultFilesSelected(event) {
+      const files = event.target.files;
+      await processVaultFileList(files);
+      event.target.value = '';
+    }
+
+    function handleVaultDragOver(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      el('vaultDropzone')?.classList.add('dropzone-active');
+    }
+
+    function handleVaultDragLeave(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      el('vaultDropzone')?.classList.remove('dropzone-active');
+    }
+
+    async function handleVaultDrop(event) {
+      event.preventDefault();
+      event.stopPropagation();
+      el('vaultDropzone')?.classList.remove('dropzone-active');
+      const files = event.dataTransfer?.files;
+      if (files && files.length > 0) {
+        await processVaultFileList(files);
+      }
+    }
+
+    async function downloadVaultFile(itemId) {
+      const item = await vaultGetItemById(itemId);
+      if (!item || item.kind !== 'file' || !item.blob) return;
+      const url = URL.createObjectURL(item.blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = item.name;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function previewVaultFile(itemId) {
+      const item = await vaultGetItemById(itemId);
+      if (!item || item.kind !== 'file' || !item.blob) return;
+
+      if (vaultPreviewObjectUrl) {
+        URL.revokeObjectURL(vaultPreviewObjectUrl);
+        vaultPreviewObjectUrl = null;
+      }
+
+      setText('vaultPreviewTitle', item.name);
+      setText('vaultPreviewMeta', `Ukuran: ${formatBytes(item.size)} • Tipe: ${item.mimeType || 'Berkas Umum'} • Diunggah: ${formatDateIndo((item.createdAt || todayIso).slice(0, 10))}`);
+
+      const dlBtn = el('btnVaultPreviewDownload');
+      if (dlBtn) dlBtn.onclick = () => downloadVaultFile(item.id);
+
+      const body = el('vaultPreviewBody');
+      if (!body) return;
+
+      const mime = (item.mimeType || '').toLowerCase();
+      const ext = getFileExtension(item.name);
+      vaultPreviewObjectUrl = URL.createObjectURL(item.blob);
+
+      if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) {
+        body.innerHTML = `<img src="${vaultPreviewObjectUrl}" alt="${escapeHtml(item.name)}" class="max-h-[68vh] w-auto mx-auto rounded-lg shadow-sm" />`;
+      } else if (mime.includes('pdf') || ext === 'pdf') {
+        body.innerHTML = `<iframe src="${vaultPreviewObjectUrl}" class="w-full h-[68vh] rounded-lg border-0 bg-white"></iframe>`;
+      } else if (mime.startsWith('video/') || ['mp4', 'webm', 'ogg', 'mov'].includes(ext)) {
+        body.innerHTML = `<video src="${vaultPreviewObjectUrl}" controls class="max-h-[68vh] w-full rounded-lg bg-black"></video>`;
+      } else if (mime.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'm4a'].includes(ext)) {
+        body.innerHTML = `<div class="w-full max-w-md space-y-3 text-center py-6">
+          <p class="text-xs font-bold text-slate-700">${escapeHtml(item.name)}</p>
+          <audio src="${vaultPreviewObjectUrl}" controls class="w-full"></audio>
+        </div>`;
+      } else if (mime.startsWith('text/') || ['txt', 'md', 'csv', 'json', 'xml', 'html', 'css', 'js', 'py', 'sql', 'log'].includes(ext)) {
+        const textContent = await item.blob.text();
+        const clipped = textContent.length > 50000 ? textContent.slice(0, 50000) + '\n\n... (Terpotong untuk pratinjau, silakan unduh file untuk melihat seluruh isi)' : textContent;
+        body.innerHTML = `<pre class="w-full max-h-[68vh] overflow-auto text-left text-xs font-mono bg-slate-900 text-slate-100 p-4 rounded-xl whitespace-pre-wrap">${escapeHtml(clipped)}</pre>`;
+      } else {
+        body.innerHTML = `<div class="text-center space-y-3 py-8">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto">
+            <i data-lucide="file-check" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-800">${escapeHtml(item.name)}</p>
+            <p class="text-xs text-slate-500 mt-1">Pratinjau langsung tidak tersedia untuk format <b>.${escapeHtml(ext || 'file')}</b>, tetapi berkas tersimpan utuh dan siap diunduh kapan saja.</p>
+          </div>
+          <button type="button" onclick="downloadVaultFile('${item.id}')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-xl">Unduh Berkas Sekarang</button>
+        </div>`;
+      }
+
+      openModal('vaultPreviewModal');
+      refreshIconsSafe();
+    }
+
+    function closeVaultPreviewModal() {
+      if (vaultPreviewObjectUrl) {
+        URL.revokeObjectURL(vaultPreviewObjectUrl);
+        vaultPreviewObjectUrl = null;
+      }
+      closeModal('vaultPreviewModal');
+    }
+
+    async function deleteVaultItem(itemId) {
+      const allItems = await vaultGetAllItems();
+      const target = allItems.find(i => i.id === itemId);
+      if (!target) return;
+
+      const msg = target.kind === 'folder'
+        ? `Hapus folder "${target.name}" beserta seluruh isi di dalamnya?`
+        : `Hapus berkas "${target.name}" secara permanen?`;
+      if (!confirm(msg)) return;
+
+      // Kumpulkan ID target + seluruh subfolder & berkas turunan secara rekursif
+      const idsToDelete = new Set([itemId]);
+      let added = true;
+      while (added) {
+        added = false;
+        allItems.forEach(it => {
+          if (it.parentId && idsToDelete.has(it.parentId) && !idsToDelete.has(it.id)) {
+            idsToDelete.add(it.id);
+            added = true;
+          }
+        });
+      }
+
+      await vaultDeleteItemsByIds(Array.from(idsToDelete));
+      await renderVaultView();
+    }
+
+    // =========================================================================
+    // KODE UTAMA EDUMANAGE (KELAS, NILAI, RAPOR, JURNAL, KALENDER, MADING, KOP)
+    // =========================================================================
     function refreshIconsSafe() {
       try {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -1515,9 +2098,7 @@
     function getActivePeriod() { ensureActivePeriodExists(); return appState.periods[getPeriodKey()]; }
     function getActiveClass() { const p = getActivePeriod(); return p.classes.find(c => c.id === currentClassId) || null; }
 
-    // =========================================================================
-    // KOP SURAT: IMPOR WORD / PDF / GAMBAR + EDITOR BOLD, SIZE, ENTER
-    // =========================================================================
+    // KOP SURAT
     function parseRichKopLines(htmlStr) {
       if (!htmlStr) return [];
       const container = document.createElement('div');
@@ -2262,7 +2843,7 @@
     }
 
     function switchMainView(view) {
-      const validViews = ['dashboard', 'reguler', 'jurnal', 'calendar', 'mading'];
+      const validViews = ['dashboard', 'reguler', 'jurnal', 'calendar', 'mading', 'berkas'];
       currentMainView = validViews.includes(view) ? view : 'dashboard';
 
       validViews.forEach(v => {
@@ -2284,7 +2865,6 @@
       }
       refreshAllUI();
     }
-
     // PERHITUNGAN NILAI DENGAN BOBOT PERSENTASE MANUAL
     function getClassWeights(cls) {
       const tw = cls && typeof cls.taskWeight === 'number' && !isNaN(cls.taskWeight) ? cls.taskWeight : 60;
@@ -2368,6 +2948,7 @@
       setText('sidebarJournalCount', journals.length);
       setText('sidebarMadingCount', totalMadingWorks);
       setText('sidebarEventCount', (period.events || []).length);
+      refreshVaultSummaryBadges();
 
       setHtml('dashboardClassGrid', period.classes.length === 0
         ? `<p class="text-xs text-slate-400 col-span-full py-6 text-center">Belum ada kelas terdaftar.</p>`
@@ -3045,7 +3626,6 @@
             </tr>`;
           }).join(''));
     }
-
     function buildRaporDocForStudent(doc, cls, st, startNewPage = false) {
       if (startNewPage) doc.addPage();
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
@@ -3164,7 +3744,7 @@
 
       const typeBadge = type => {
         if (type === 'Apresiasi') return 'bg-emerald-100 text-emerald-800';
-        if (type === 'Konseling') return 'bg-violet-100 text-violet-800';
+        if (type === 'Konseling') return 'bg-violet-100 text-violet-700';
         return 'bg-amber-100 text-amber-800';
       };
 
@@ -3878,11 +4458,16 @@
         if (el('madingPanel-portfolio')) el('madingPanel-portfolio').classList.toggle('hidden', madingSubTab !== 'portfolio');
         renderMadingView();
       }
+      else if (currentMainView === 'berkas') {
+        renderVaultView();
+      }
       refreshIconsSafe();
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
       loadDatabase();
+      await openVaultDatabase().catch(() => {});
+      await refreshVaultSummaryBadges();
       switchMainView('dashboard');
       if (driveWebhookUrl) await pullFromDrive(false);
       else setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
