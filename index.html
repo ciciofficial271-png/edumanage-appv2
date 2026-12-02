@@ -366,6 +366,9 @@
           <button type="button" onclick="openSchoolSettingsModal()" class="text-xs text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1">
             <i data-lucide="landmark" class="w-3.5 h-3.5"></i> Kop Surat, Impor & TTD
           </button>
+          <button type="button" onclick="openAppsScriptModal()" class="text-xs text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">
+            <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Script Drive
+          </button>
           <button type="button" onclick="syncNow(true)" class="text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkron Drive
           </button>
@@ -800,12 +803,12 @@
         </div>
       </section>
 
-      <!-- HALAMAN 6: BERKAS PRIBADI (TANPA BATAS, SEMUA FORMAT & FOLDER BERTINGKAT) -->
+      <!-- HALAMAN 6: BERKAS PRIBADI (SINKRON LINTAS PERANGKAT KE GOOGLE DRIVE + INDEXEDDB) -->
       <section id="view-berkas" class="hidden space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl md:text-2xl font-bold text-slate-900">Berkas Pribadi</h2>
-            <p class="text-sm text-slate-500">Simpan dokumen, modul ajar, soal, video, arsip ZIP, atau berkas dalam format apa pun tanpa batas & atur dalam folder.</p>
+            <p class="text-sm text-slate-500">Simpan & sinkronkan dokumen, modul ajar, soal, video, arsip ZIP, atau format apa pun ke Google Drive & seluruh perangkat.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openCreateFolderModal()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-2xs">
@@ -841,7 +844,10 @@
               <span>•</span>
               <span>Total Seluruh Berkas: <b id="vaultTotalSizeText" class="text-indigo-700">0 B</b> (<b id="vaultTotalCountText">0</b> item)</span>
             </div>
-            <span class="text-emerald-700 font-medium">Penyimpanan IndexedDB Tanpa Batas Kuota 5MB</span>
+            <div class="flex items-center gap-2">
+              <span id="vaultSyncStatusLabel" class="text-emerald-700 font-medium">Sinkron Lintas Perangkat via Google Drive</span>
+              <button type="button" onclick="openAppsScriptModal()" class="text-indigo-600 hover:underline font-semibold">Lihat Script Drive</button>
+            </div>
           </div>
         </div>
 
@@ -860,7 +866,7 @@
             </div>
             <div class="text-left">
               <p class="text-xs font-bold text-slate-800">Tarik & Lepas berkas apa saja ke sini, atau klik untuk memilih banyak file sekaligus</p>
-              <p class="text-[11px] text-slate-500">Mendukung PDF, DOCX, XLSX, PPTX, JPG, PNG, MP4, MP3, ZIP, RAR, TXT, dan semua ekstensi lainnya tanpa batas jumlah.</p>
+              <p class="text-[11px] text-slate-500">Mendukung PDF, DOCX, XLSX, PPTX, JPG, PNG, MP4, MP3, ZIP, RAR, TXT, dan semua format lainnya. Otomatis tersinkron ke perangkat lain jika Drive Sync terhubung.</p>
             </div>
           </div>
           <div id="vaultUploadProgressBox" class="hidden mt-3 pt-3 border-t border-slate-100 text-xs font-semibold text-indigo-700"></div>
@@ -874,8 +880,9 @@
                 <tr>
                   <th class="py-3 px-4 font-semibold">Nama Folder / Berkas</th>
                   <th class="py-3 px-3 font-semibold">Format / Tipe</th>
+                  <th class="py-3 px-3 font-semibold">Status Sinkron</th>
                   <th class="py-3 px-3 font-semibold text-right">Ukuran</th>
-                  <th class="py-3 px-3 font-semibold">Tanggal Diunggah</th>
+                  <th class="py-3 px-3 font-semibold">Tanggal</th>
                   <th class="py-3 px-4 font-semibold text-right">Aksi</th>
                 </tr>
               </thead>
@@ -887,6 +894,32 @@
 
     </div>
   </main>
+
+  <!-- MODAL KODE GOOGLE APPS SCRIPT (UNTUK SINKRONISASI PENUH DATA & BERKAS PRIBADI) -->
+  <div id="appsScriptModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="font-bold text-slate-900">Kode Google Apps Script (Sinkron Semua Data & Berkas Pribadi)</h3>
+        <button type="button" onclick="closeModal('appsScriptModal')" class="text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-1.5 bg-indigo-50/70 border border-indigo-200 p-3.5 rounded-xl">
+        <p class="font-bold text-indigo-950">Langkah Pemasangan di Google Drive Anda:</p>
+        <ol class="list-decimal pl-4 space-y-1">
+          <li>Buka <b>script.google.com</b> → klik <b>New Project</b> → hapus isi lama lalu tempel kode di bawah ini.</li>
+          <li>Klik <b>Deploy → New deployment → Select type: Web app</b>.</li>
+          <li>Setel <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>, lalu klik <b>Deploy</b> & izinkan akses Drive.</li>
+          <li>Salin URL berakhiran <code>/exec</code> dan tempelkan ke kolom <b>URL Drive Sync</b> di bagian atas aplikasi pada setiap perangkat Anda.</li>
+        </ol>
+      </div>
+      <div class="relative">
+        <button type="button" onclick="copyAppsScriptCode()" class="absolute top-2.5 right-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg shadow">Salin Kode Script</button>
+        <pre id="appsScriptCodeBlock" class="text-[11px] font-mono bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto max-h-80 leading-relaxed"></pre>
+      </div>
+      <div class="flex justify-end">
+        <button type="button" onclick="closeModal('appsScriptModal')" class="px-4 py-2 text-xs font-semibold bg-slate-100 rounded-xl">Tutup</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL BUAT / GANTI NAMA FOLDER BERKAS PRIBADI -->
   <div id="vaultFolderModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
@@ -964,7 +997,7 @@
     </div>
   </div>
 
-  <!-- MODAL PENGATURAN KOP SURAT: IMPOR WORD/PDF/GAMBAR + EDITOR BOLD/SIZE/ENTER -->
+  <!-- MODAL PENGATURAN KOP SURAT -->
   <div id="schoolSettingsModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-3">
@@ -972,7 +1005,6 @@
         <button type="button" onclick="closeModal('schoolSettingsModal')" class="text-slate-400 hover:text-slate-600">✕</button>
       </div>
 
-      <!-- Impor File Word / PDF / Gambar & Preset -->
       <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1373,6 +1405,118 @@
     function setText(id, text) { const node = el(id); if (node) node.textContent = text; }
     function setHtml(id, html) { const node = el(id); if (node) node.innerHTML = html; }
 
+    // =========================================================================
+    // KODE GOOGLE APPS SCRIPT (UNTUK SINKRONISASI SEMUA DATA + BERKAS PRIBADI)
+    // =========================================================================
+    const GOOGLE_APPS_SCRIPT_CODE = `// Tempel kode ini di Google Apps Script (script.google.com)
+// Deploy sebagai Web App -> Execute as: Me -> Who has access: Anyone
+
+const ROOT_FOLDER_NAME = 'EduManage_Sync_Storage';
+const DB_FILE_NAME = 'edumanage_database.json';
+const VAULT_SUBFOLDER_NAME = 'Berkas_Pribadi';
+
+function getOrCreateRootFolder_() {
+  const folders = DriveApp.getFoldersByName(ROOT_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.createFolder(ROOT_FOLDER_NAME);
+}
+
+function getOrCreateVaultFolder_(rootFolder) {
+  const subs = rootFolder.getFoldersByName(VAULT_SUBFOLDER_NAME);
+  if (subs.hasNext()) return subs.next();
+  return rootFolder.createFolder(VAULT_SUBFOLDER_NAME);
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'get_state';
+    const rootFolder = getOrCreateRootFolder_();
+
+    if (action === 'download_vault_file') {
+      const driveFileId = e.parameter.driveFileId;
+      if (!driveFileId) return jsonResponse_({ ok: false, error: 'driveFileId kosong' });
+      const file = DriveApp.getFileById(driveFileId);
+      const blob = file.getBlob();
+      return jsonResponse_({
+        ok: true,
+        name: file.getName(),
+        mimeType: blob.getContentType(),
+        base64: Utilities.base64Encode(blob.getBytes())
+      });
+    }
+
+    const files = rootFolder.getFilesByName(DB_FILE_NAME);
+    if (!files.hasNext()) {
+      return jsonResponse_({ ok: true, data: null });
+    }
+    const content = files.next().getBlob().getDataAsString('UTF-8');
+    return jsonResponse_({ ok: true, data: JSON.parse(content) });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
+}
+
+function doPost(e) {
+  try {
+    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    const payload = JSON.parse(raw);
+    const action = payload.action || 'save_state';
+    const rootFolder = getOrCreateRootFolder_();
+
+    if (action === 'upload_vault_file') {
+      const vaultFolder = getOrCreateVaultFolder_(rootFolder);
+      const bytes = Utilities.base64Decode(payload.base64);
+      const blob = Utilities.newBlob(bytes, payload.mimeType || 'application/octet-stream', payload.name);
+      const created = vaultFolder.createFile(blob);
+      return jsonResponse_({ ok: true, driveFileId: created.getId() });
+    }
+
+    if (action === 'rename_vault_file') {
+      if (payload.driveFileId && payload.name) {
+        DriveApp.getFileById(payload.driveFileId).setName(payload.name);
+      }
+      return jsonResponse_({ ok: true });
+    }
+
+    if (action === 'delete_vault_file') {
+      if (payload.driveFileId) {
+        try { DriveApp.getFileById(payload.driveFileId).setTrashed(true); } catch (ignore) {}
+      }
+      return jsonResponse_({ ok: true });
+    }
+
+    // Default: simpan seluruh database appState (termasuk struktur folder & metadata berkas pribadi)
+    if (payload.data) {
+      const jsonStr = JSON.stringify(payload.data);
+      const files = rootFolder.getFilesByName(DB_FILE_NAME);
+      if (files.hasNext()) {
+        files.next().setContent(jsonStr);
+      } else {
+        rootFolder.createFile(DB_FILE_NAME, jsonStr, MimeType.PLAIN_TEXT);
+      }
+    }
+    return jsonResponse_({ ok: true, updatedAt: new Date().toISOString() });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: String(err) });
+  }
+}`;
+
+    function openAppsScriptModal() {
+      setText('appsScriptCodeBlock', GOOGLE_APPS_SCRIPT_CODE);
+      openModal('appsScriptModal');
+    }
+
+    function copyAppsScriptCode() {
+      navigator.clipboard?.writeText(GOOGLE_APPS_SCRIPT_CODE);
+      alert('Kode Google Apps Script berhasil disalin! Tempelkan di script.google.com lalu Deploy sebagai Web App.');
+    }
+
     function createDefaultSchoolProfile() {
       return {
         kopMode: 'structured',
@@ -1428,13 +1572,15 @@
       return { classes: createDefaultClasses(), madingMembers: [], events: [], journals: [] };
     }
 
+    // appState menyimpan SELURUH data termasuk vaultIndex (daftar folder & metadata berkas pribadi yang sinkron ke Drive)
     let appState = {
       updatedAt: '',
       schoolProfile: createDefaultSchoolProfile(),
       years: ['2026/2027'],
       activeYear: '2026/2027',
       activeSemester: '1',
-      periods: { '2026/2027_1': createEmptyPeriodData() }
+      periods: { '2026/2027_1': createEmptyPeriodData() },
+      vaultIndex: []
     };
 
     let currentMainView = 'dashboard';
@@ -1443,14 +1589,13 @@
     let madingSubTab = 'roster';
 
     // =========================================================================
-    // BERKAS PRIBADI (INDEXEDDB TANPA BATAS, SEMUA FORMAT & FOLDER BERTINGKAT)
+    // BERKAS PRIBADI (HYBRID SYNC: INDEXEDDB LOKAL + GOOGLE DRIVE LINTAS PERANGKAT)
     // =========================================================================
     const VAULT_DB_NAME = 'EduManagePersonalVaultDB';
-    const VAULT_STORE_NAME = 'vault_items';
+    const VAULT_STORE_NAME = 'vault_blobs';
     let vaultDbInstance = null;
-    let currentVaultFolderId = null; // null = Folder Utama (Root)
+    let currentVaultFolderId = null;
     let vaultPreviewObjectUrl = null;
-    let vaultSummaryCache = { totalItems: 0, totalBytes: 0 };
 
     function openVaultDatabase() {
       return new Promise((resolve, reject) => {
@@ -1459,8 +1604,7 @@
         req.onupgradeneeded = e => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(VAULT_STORE_NAME)) {
-            const store = db.createObjectStore(VAULT_STORE_NAME, { keyPath: 'id' });
-            store.createIndex('parentId', 'parentId', { unique: false });
+            db.createObjectStore(VAULT_STORE_NAME, { keyPath: 'id' });
           }
         };
         req.onsuccess = e => {
@@ -1471,46 +1615,183 @@
       });
     }
 
-    async function vaultGetAllItems() {
-      const db = await openVaultDatabase();
+    async function vaultGetLocalBlob(id) {
+      try {
+        const db = await openVaultDatabase();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
+          const req = tx.objectStore(VAULT_STORE_NAME).get(id);
+          req.onsuccess = () => resolve(req.result?.blob || null);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function vaultPutLocalBlob(id, blob) {
+      try {
+        const db = await openVaultDatabase();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+          tx.objectStore(VAULT_STORE_NAME).put({ id, blob });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function vaultDeleteLocalBlobs(ids) {
+      try {
+        const db = await openVaultDatabase();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+          const store = tx.objectStore(VAULT_STORE_NAME);
+          ids.forEach(id => store.delete(id));
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Migrasi otomatis berkas lama dari IndexedDB (jika sebelumnya pernah ada di versi lokal) ke appState.vaultIndex
+    async function migrateLegacyVaultToIndex() {
+      if (!Array.isArray(appState.vaultIndex)) appState.vaultIndex = [];
+      try {
+        const db = await openVaultDatabase();
+        const rawAll = await new Promise(resolve => {
+          const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
+          const req = tx.objectStore(VAULT_STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => resolve([]);
+        });
+        let changed = false;
+        for (const row of rawAll) {
+          if (row.kind && !appState.vaultIndex.some(x => x.id === row.id)) {
+            appState.vaultIndex.push({
+              id: row.id,
+              kind: row.kind,
+              name: row.name,
+              mimeType: row.mimeType || 'application/octet-stream',
+              size: row.size || 0,
+              parentId: row.parentId || null,
+              createdAt: row.createdAt || new Date().toISOString(),
+              driveFileId: row.driveFileId || '',
+              syncState: row.driveFileId ? 'synced' : 'local_only'
+            });
+            if (row.blob) {
+              await vaultPutLocalBlob(row.id, row.blob);
+            }
+            changed = true;
+          }
+        }
+        if (changed) saveDatabase();
+      } catch (e) {}
+    }
+
+    function blobToBase64(blob) {
       return new Promise((resolve, reject) => {
-        const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
-        const store = tx.objectStore(VAULT_STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = reader.result || '';
+          const base64 = String(dataUrl).split(',')[1] || '';
+          resolve(base64);
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
       });
     }
 
-    async function vaultGetItemById(id) {
-      const db = await openVaultDatabase();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
-        const req = tx.objectStore(VAULT_STORE_NAME).get(id);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
+    function base64ToBlob(base64, mimeType) {
+      const byteChars = atob(base64);
+      const byteNumbers = new Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) {
+        byteNumbers[i] = byteChars.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      return new Blob([byteArray], { type: mimeType || 'application/octet-stream' });
     }
 
-    async function vaultPutItem(item) {
-      const db = await openVaultDatabase();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
-        tx.objectStore(VAULT_STORE_NAME).put(item);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
-      });
+    async function uploadVaultBlobToDrive(metaItem, blob) {
+      if (!driveWebhookUrl || !blob) return false;
+      try {
+        metaItem.syncState = 'uploading';
+        renderVaultView();
+        const base64 = await blobToBase64(blob);
+        const res = await fetch(driveWebhookUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upload_vault_file',
+            id: metaItem.id,
+            name: metaItem.name,
+            mimeType: metaItem.mimeType || 'application/octet-stream',
+            base64
+          })
+        });
+        const json = await res.json();
+        if (json && json.ok && json.driveFileId) {
+          metaItem.driveFileId = json.driveFileId;
+          metaItem.syncState = 'synced';
+          saveDatabase();
+          renderVaultView();
+          return true;
+        }
+      } catch (e) {
+        console.warn('Upload file ke Drive gagal/terbatas CORS, mencoba mode fallback:', e);
+      }
+      metaItem.syncState = 'local_only';
+      saveDatabase();
+      renderVaultView();
+      return false;
     }
 
-    async function vaultDeleteItemsByIds(ids) {
-      const db = await openVaultDatabase();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
-        const store = tx.objectStore(VAULT_STORE_NAME);
-        ids.forEach(id => store.delete(id));
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error);
-      });
+    // Pastikan blob file tersedia di perangkat saat ini (ambil dari IndexedDB lokal, jika belum ada tarik dari Google Drive)
+    async function ensureVaultFileBlob(item) {
+      let blob = await vaultGetLocalBlob(item.id);
+      if (blob) return blob;
+
+      if (item.driveFileId && driveWebhookUrl) {
+        const progressBox = el('vaultUploadProgressBox');
+        if (progressBox) {
+          progressBox.classList.remove('hidden');
+          progressBox.textContent = `Mengunduh "${item.name}" dari Google Drive ke perangkat ini...`;
+        }
+        try {
+          const sep = driveWebhookUrl.includes('?') ? '&' : '?';
+          const url = `${driveWebhookUrl}${sep}action=download_vault_file&driveFileId=${encodeURIComponent(item.driveFileId)}`;
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          const json = await res.json();
+          if (json && json.ok && json.base64) {
+            blob = base64ToBlob(json.base64, json.mimeType || item.mimeType);
+            await vaultPutLocalBlob(item.id, blob);
+            if (progressBox) progressBox.classList.add('hidden');
+            return blob;
+          }
+        } catch (err) {
+          if (progressBox) progressBox.classList.add('hidden');
+          alert('Gagal mengunduh file dari Google Drive. Pastikan Script Drive versi terbaru sudah di-Deploy dengan akses "Anyone".');
+          return null;
+        }
+        if (progressBox) progressBox.classList.add('hidden');
+      }
+      return null;
+    }
+
+    // Sinkronkan berkas-berkas yang statusnya masih 'local_only' ketika Drive baru dihubungkan
+    async function syncPendingLocalVaultFiles() {
+      if (!driveWebhookUrl || !Array.isArray(appState.vaultIndex)) return;
+      const pending = appState.vaultIndex.filter(it => it.kind === 'file' && !it.driveFileId);
+      for (const item of pending) {
+        const blob = await vaultGetLocalBlob(item.id);
+        if (blob) {
+          await uploadVaultBlobToDrive(item, blob);
+        }
+      }
     }
 
     function formatBytes(bytes) {
@@ -1547,28 +1828,37 @@
       return { category: 'archive', label: ext ? ext.toUpperCase() : 'Berkas', icon: 'file-archive', color: 'text-slate-700 bg-slate-100' };
     }
 
-    async function refreshVaultSummaryBadges() {
-      try {
-        const all = await vaultGetAllItems();
-        let totalBytes = 0;
-        all.forEach(it => { if (it.kind === 'file' && it.size) totalBytes += it.size; });
-        vaultSummaryCache = { totalItems: all.length, totalBytes };
-        setText('sidebarVaultCount', all.length);
-        setText('kpiTotalVault', `${all.length} Item`);
-        setText('vaultTotalCountText', all.length);
-        setText('vaultTotalSizeText', formatBytes(totalBytes));
-      } catch (e) {}
+    function refreshVaultSummaryBadges() {
+      const all = Array.isArray(appState.vaultIndex) ? appState.vaultIndex : [];
+      let totalBytes = 0;
+      all.forEach(it => { if (it.kind === 'file' && it.size) totalBytes += it.size; });
+      setText('sidebarVaultCount', all.length);
+      setText('kpiTotalVault', `${all.length} Item`);
+      setText('vaultTotalCountText', all.length);
+      setText('vaultTotalSizeText', formatBytes(totalBytes));
     }
 
-    async function renderVaultView() {
-      const allItems = await vaultGetAllItems();
+    function renderVaultView() {
+      if (!Array.isArray(appState.vaultIndex)) appState.vaultIndex = [];
+      const allItems = appState.vaultIndex;
       const itemsMap = new Map(allItems.map(it => [it.id, it]));
 
       if (currentVaultFolderId && !itemsMap.has(currentVaultFolderId)) {
         currentVaultFolderId = null;
       }
 
-      // Bangun Breadcrumb dari Root ke Folder Saat Ini
+      const syncLabel = el('vaultSyncStatusLabel');
+      if (syncLabel) {
+        if (driveWebhookUrl) {
+          syncLabel.className = 'text-emerald-700 font-semibold';
+          syncLabel.textContent = 'Terhubung Drive: Folder & Berkas Sinkron Lintas Perangkat';
+        } else {
+          syncLabel.className = 'text-amber-700 font-semibold';
+          syncLabel.textContent = 'Mode Lokal (Hubungkan URL Drive Sync agar sinkron di HP/Laptop lain)';
+        }
+      }
+
+      // Breadcrumb
       const trail = [];
       let cursor = currentVaultFolderId;
       const visited = new Set();
@@ -1594,7 +1884,6 @@
       const q = (el('vaultSearchInput')?.value || '').trim().toLowerCase();
       const typeFilter = el('vaultTypeFilter')?.value || 'all';
 
-      // Jika sedang mencari teks, cari di seluruh folder; jika tidak, tampilkan isi folder aktif
       let visibleItems = q
         ? allItems.filter(it => it.name.toLowerCase().includes(q))
         : allItems.filter(it => (it.parentId || null) === currentVaultFolderId);
@@ -1603,7 +1892,6 @@
         visibleItems = visibleItems.filter(it => classifyVaultFile(it).category === typeFilter);
       }
 
-      // Urutkan: Folder di atas (A-Z), lalu File terbaru/A-Z
       visibleItems.sort((a, b) => {
         if (a.kind !== b.kind) return a.kind === 'folder' ? -1 : 1;
         return a.name.localeCompare(b.name, 'id', { sensitivity: 'base' });
@@ -1612,19 +1900,13 @@
       const folderCount = visibleItems.filter(i => i.kind === 'folder').length;
       const fileCount = visibleItems.filter(i => i.kind === 'file').length;
       setText('vaultCurrentStats', `${folderCount} Folder, ${fileCount} Berkas`);
-
-      let totalBytes = 0;
-      allItems.forEach(it => { if (it.kind === 'file' && it.size) totalBytes += it.size; });
-      setText('vaultTotalCountText', allItems.length);
-      setText('vaultTotalSizeText', formatBytes(totalBytes));
-      setText('sidebarVaultCount', allItems.length);
-      setText('kpiTotalVault', `${allItems.length} Item`);
+      refreshVaultSummaryBadges();
 
       const tbody = el('vaultItemsTableBody');
       if (!tbody) return;
 
       if (visibleItems.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400">
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">
           ${q ? 'Tidak ada berkas atau folder yang cocok dengan pencarian.' : 'Folder ini masih kosong. Klik <b>Folder Baru</b> atau <b>Unggah Berkas</b> di atas.'}
         </td></tr>`;
         refreshIconsSafe();
@@ -1636,6 +1918,19 @@
         const isFolder = item.kind === 'folder';
         const childCount = isFolder ? allItems.filter(c => c.parentId === item.id).length : 0;
         const parentFolder = q && item.parentId && itemsMap.has(item.parentId) ? itemsMap.get(item.parentId).name : (q ? 'Berkas Utama' : '');
+
+        let syncBadgeHtml = '';
+        if (isFolder) {
+          syncBadgeHtml = driveWebhookUrl
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Sinkron</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">Lokal</span>`;
+        } else if (item.syncState === 'uploading') {
+          syncBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700">Mengunggah ke Drive...</span>`;
+        } else if (item.driveFileId) {
+          syncBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700">Tersinkron Drive</span>`;
+        } else {
+          syncBadgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700">Lokal Perangkat</span>`;
+        }
 
         return `<tr class="hover:bg-slate-50/90 transition">
           <td class="py-3 px-4">
@@ -1655,6 +1950,7 @@
           <td class="py-3 px-3">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${meta.color}">${escapeHtml(meta.label)}</span>
           </td>
+          <td class="py-3 px-3 whitespace-nowrap">${syncBadgeHtml}</td>
           <td class="py-3 px-3 text-right font-medium text-slate-600 whitespace-nowrap">
             ${isFolder ? `${childCount} item` : formatBytes(item.size)}
           </td>
@@ -1690,8 +1986,8 @@
       setTimeout(() => el('vaultFolderNameInput')?.focus(), 60);
     }
 
-    async function openRenameVaultItemModal(itemId) {
-      const item = await vaultGetItemById(itemId);
+    function openRenameVaultItemModal(itemId) {
+      const item = (appState.vaultIndex || []).find(x => x.id === itemId);
       if (!item) return;
       setText('vaultFolderModalTitle', item.kind === 'folder' ? 'Ubah Nama Folder' : 'Ubah Nama Berkas');
       if (el('editVaultItemId')) el('editVaultItemId').value = item.id;
@@ -1704,16 +2000,24 @@
       e.preventDefault();
       const name = (el('vaultFolderNameInput')?.value || '').trim();
       if (!name) return;
+      if (!Array.isArray(appState.vaultIndex)) appState.vaultIndex = [];
       const editId = el('editVaultItemId')?.value || '';
 
       if (editId) {
-        const existing = await vaultGetItemById(editId);
+        const existing = appState.vaultIndex.find(x => x.id === editId);
         if (existing) {
           existing.name = name;
-          await vaultPutItem(existing);
+          if (existing.kind === 'file' && existing.driveFileId && driveWebhookUrl) {
+            fetch(driveWebhookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'rename_vault_file', driveFileId: existing.driveFileId, name })
+            }).catch(() => {});
+          }
         }
       } else {
-        await vaultPutItem({
+        appState.vaultIndex.push({
           id: 'fld_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
           kind: 'folder',
           name,
@@ -1721,41 +2025,60 @@
           createdAt: new Date().toISOString()
         });
       }
+      saveDatabase();
       closeModal('vaultFolderModal');
-      await renderVaultView();
+      renderVaultView();
     }
 
     async function processVaultFileList(fileList) {
       if (!fileList || fileList.length === 0) return;
+      if (!Array.isArray(appState.vaultIndex)) appState.vaultIndex = [];
       const progressBox = el('vaultUploadProgressBox');
       if (progressBox) {
         progressBox.classList.remove('hidden');
-        progressBox.textContent = `Menyimpan ${fileList.length} berkas ke penyimpanan lokal...`;
+        progressBox.textContent = `Menyimpan ${fileList.length} berkas...`;
       }
 
       const files = Array.from(fileList);
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
+        const id = 'fil_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 7);
         if (progressBox) {
-          progressBox.textContent = `Mengunggah (${i + 1}/${files.length}): ${file.name} (${formatBytes(file.size)})...`;
+          progressBox.textContent = `Memproses (${i + 1}/${files.length}): ${file.name} (${formatBytes(file.size)})...`;
         }
-        await vaultPutItem({
-          id: 'fil_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 7),
+
+        await vaultPutLocalBlob(id, file);
+
+        const metaItem = {
+          id,
           kind: 'file',
           name: file.name,
           mimeType: file.type || 'application/octet-stream',
           size: file.size,
           parentId: currentVaultFolderId,
-          blob: file,
-          createdAt: new Date().toISOString()
-        });
+          createdAt: new Date().toISOString(),
+          driveFileId: '',
+          syncState: driveWebhookUrl ? 'uploading' : 'local_only'
+        };
+        appState.vaultIndex.push(metaItem);
+        saveDatabase();
+        renderVaultView();
+
+        if (driveWebhookUrl) {
+          if (progressBox) {
+            progressBox.textContent = `Mengunggah ke Google Drive (${i + 1}/${files.length}): ${file.name}...`;
+          }
+          await uploadVaultBlobToDrive(metaItem, file);
+        }
       }
 
       if (progressBox) {
-        progressBox.textContent = `Berhasil menambahkan ${files.length} berkas!`;
-        setTimeout(() => { progressBox.classList.add('hidden'); }, 2500);
+        progressBox.textContent = driveWebhookUrl
+          ? `Selesai! ${files.length} berkas tersimpan & tersinkron ke Google Drive.`
+          : `Berhasil menambahkan ${files.length} berkas ke perangkat ini.`;
+        setTimeout(() => { progressBox.classList.add('hidden'); }, 3000);
       }
-      await renderVaultView();
+      renderVaultView();
     }
 
     async function handleVaultFilesSelected(event) {
@@ -1787,9 +2110,14 @@
     }
 
     async function downloadVaultFile(itemId) {
-      const item = await vaultGetItemById(itemId);
-      if (!item || item.kind !== 'file' || !item.blob) return;
-      const url = URL.createObjectURL(item.blob);
+      const item = (appState.vaultIndex || []).find(x => x.id === itemId);
+      if (!item || item.kind !== 'file') return;
+      const blob = await ensureVaultFileBlob(item);
+      if (!blob) {
+        alert('Berkas tidak ditemukan di memori lokal maupun Drive.');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = item.name;
@@ -1800,8 +2128,14 @@
     }
 
     async function previewVaultFile(itemId) {
-      const item = await vaultGetItemById(itemId);
-      if (!item || item.kind !== 'file' || !item.blob) return;
+      const item = (appState.vaultIndex || []).find(x => x.id === itemId);
+      if (!item || item.kind !== 'file') return;
+
+      const blob = await ensureVaultFileBlob(item);
+      if (!blob) {
+        alert('Berkas belum tersedia di perangkat ini dan gagal ditarik dari Google Drive.');
+        return;
+      }
 
       if (vaultPreviewObjectUrl) {
         URL.revokeObjectURL(vaultPreviewObjectUrl);
@@ -1819,7 +2153,7 @@
 
       const mime = (item.mimeType || '').toLowerCase();
       const ext = getFileExtension(item.name);
-      vaultPreviewObjectUrl = URL.createObjectURL(item.blob);
+      vaultPreviewObjectUrl = URL.createObjectURL(blob);
 
       if (mime.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'].includes(ext)) {
         body.innerHTML = `<img src="${vaultPreviewObjectUrl}" alt="${escapeHtml(item.name)}" class="max-h-[68vh] w-auto mx-auto rounded-lg shadow-sm" />`;
@@ -1833,7 +2167,7 @@
           <audio src="${vaultPreviewObjectUrl}" controls class="w-full"></audio>
         </div>`;
       } else if (mime.startsWith('text/') || ['txt', 'md', 'csv', 'json', 'xml', 'html', 'css', 'js', 'py', 'sql', 'log'].includes(ext)) {
-        const textContent = await item.blob.text();
+        const textContent = await blob.text();
         const clipped = textContent.length > 50000 ? textContent.slice(0, 50000) + '\n\n... (Terpotong untuk pratinjau, silakan unduh file untuk melihat seluruh isi)' : textContent;
         body.innerHTML = `<pre class="w-full max-h-[68vh] overflow-auto text-left text-xs font-mono bg-slate-900 text-slate-100 p-4 rounded-xl whitespace-pre-wrap">${escapeHtml(clipped)}</pre>`;
       } else {
@@ -1862,16 +2196,15 @@
     }
 
     async function deleteVaultItem(itemId) {
-      const allItems = await vaultGetAllItems();
+      const allItems = appState.vaultIndex || [];
       const target = allItems.find(i => i.id === itemId);
       if (!target) return;
 
       const msg = target.kind === 'folder'
         ? `Hapus folder "${target.name}" beserta seluruh isi di dalamnya?`
-        : `Hapus berkas "${target.name}" secara permanen?`;
+        : `Hapus berkas "${target.name}" secara permanen di semua perangkat?`;
       if (!confirm(msg)) return;
 
-      // Kumpulkan ID target + seluruh subfolder & berkas turunan secara rekursif
       const idsToDelete = new Set([itemId]);
       let added = true;
       while (added) {
@@ -1884,10 +2217,25 @@
         });
       }
 
-      await vaultDeleteItemsByIds(Array.from(idsToDelete));
-      await renderVaultView();
-    }
+      // Hapus file terkait di Google Drive jika tersinkron
+      if (driveWebhookUrl) {
+        allItems.forEach(it => {
+          if (idsToDelete.has(it.id) && it.kind === 'file' && it.driveFileId) {
+            fetch(driveWebhookUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'delete_vault_file', driveFileId: it.driveFileId })
+            }).catch(() => {});
+          }
+        });
+      }
 
+      appState.vaultIndex = allItems.filter(it => !idsToDelete.has(it.id));
+      await vaultDeleteLocalBlobs(Array.from(idsToDelete));
+      saveDatabase();
+      renderVaultView();
+    }
     // =========================================================================
     // KODE UTAMA EDUMANAGE (KELAS, NILAI, RAPOR, JURNAL, KALENDER, MADING, KOP)
     // =========================================================================
@@ -1961,7 +2309,8 @@
       if (parsed?.periods && typeof parsed.periods === 'object') {
         Object.keys(parsed.periods).forEach(k => { periods[k] = migratePeriodData(parsed.periods[k]); });
       }
-      return { updatedAt, schoolProfile, years, activeYear, activeSemester, periods };
+      const vaultIndex = Array.isArray(parsed?.vaultIndex) ? parsed.vaultIndex : [];
+      return { updatedAt, schoolProfile, years, activeYear, activeSemester, periods, vaultIndex };
     }
 
     function loadDatabase() {
@@ -2003,6 +2352,7 @@
         driveWebhookUrl = '';
         localStorage.removeItem(WEBHOOK_KEY);
         setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
+        refreshAllUI();
         return;
       }
       if (!url.endsWith('/exec')) {
@@ -2029,9 +2379,9 @@
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ data: appState })
+          body: JSON.stringify({ action: 'save_state', data: appState })
         });
-        setSyncStatus('ok', 'Tersinkron ke Drive');
+        setSyncStatus('ok', 'Semua Data Tersinkron ke Drive');
       } catch (err) {
         setSyncStatus('error', 'Gagal kirim ke Drive');
       } finally {
@@ -2043,7 +2393,8 @@
       if (!driveWebhookUrl) { setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)'); return; }
       setSyncStatus('syncing', 'Mengambil dari Drive...');
       try {
-        const res = await fetch(driveWebhookUrl, { method: 'GET', cache: 'no-store' });
+        const sep = driveWebhookUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${driveWebhookUrl}${sep}action=get_state`, { method: 'GET', cache: 'no-store' });
         const json = await res.json();
         if (json && json.data && json.data.periods) {
           const remoteState = normalizeState(json.data);
@@ -2056,7 +2407,7 @@
             saveLocalOnly();
             refreshAllUI();
           }
-          setSyncStatus('ok', 'Tersinkron dengan Drive');
+          setSyncStatus('ok', 'Semua Data Tersinkron dengan Drive');
         } else {
           setSyncStatus('ok', 'Drive siap dipakai');
         }
@@ -2074,7 +2425,9 @@
         return;
       }
       await pullFromDrive(showAlertOnFail);
+      await syncPendingLocalVaultFiles();
       await pushToDrive();
+      refreshAllUI();
     }
 
     function getPeriodKey(year = appState.activeYear, sem = appState.activeSemester) { return `${year}_${sem}`; }
@@ -2085,6 +2438,7 @@
       const period = appState.periods[key];
       if (!Array.isArray(period.events)) period.events = [];
       if (!Array.isArray(period.journals)) period.journals = [];
+      if (!Array.isArray(appState.vaultIndex)) appState.vaultIndex = [];
       period.classes.forEach(c => {
         if (!Array.isArray(c.behaviorLogs)) c.behaviorLogs = [];
         if (typeof c.taskWeight !== 'number' || isNaN(c.taskWeight)) c.taskWeight = 60;
@@ -3626,6 +3980,7 @@
             </tr>`;
           }).join(''));
     }
+
     function buildRaporDocForStudent(doc, cls, st, startNewPage = false) {
       if (startNewPage) doc.addPage();
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
@@ -4467,10 +4822,15 @@
     window.addEventListener('DOMContentLoaded', async () => {
       loadDatabase();
       await openVaultDatabase().catch(() => {});
-      await refreshVaultSummaryBadges();
+      await migrateLegacyVaultToIndex();
+      refreshVaultSummaryBadges();
       switchMainView('dashboard');
-      if (driveWebhookUrl) await pullFromDrive(false);
-      else setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
+      if (driveWebhookUrl) {
+        await pullFromDrive(false);
+        await syncPendingLocalVaultFiles();
+      } else {
+        setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
+      }
     });
   </script>
 </body>
