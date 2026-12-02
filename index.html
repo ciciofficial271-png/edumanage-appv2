@@ -15,13 +15,15 @@
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <!-- Impor Word (.docx), PDF (.pdf) & OCR Gambar -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -40,23 +42,10 @@
       overflow-x: hidden;
     }
 
-    @media (min-width: 768px) {
-      body {
-        flex-direction: row;
-      }
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .flex {
-      display: flex;
-    }
-
-    .grid {
-      display: grid;
-    }
+    @media (min-width: 768px) { body { flex-direction: row; } }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .grid { display: grid; }
 
     header.md\:hidden {
       display: flex;
@@ -71,11 +60,7 @@
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
     }
 
-    @media (min-width: 768px) {
-      header.md\:hidden, #sidebarOverlay {
-        display: none !important;
-      }
-    }
+    @media (min-width: 768px) { header.md\:hidden, #sidebarOverlay { display: none !important; } }
 
     #sidebar {
       width: 280px;
@@ -91,25 +76,13 @@
     }
 
     @media (max-width: 767px) {
-      #sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-      }
-      #sidebar.-translate-x-full {
-        transform: translateX(-100%);
-      }
+      #sidebar { position: fixed; top: 0; left: 0; }
+      #sidebar.-translate-x-full { transform: translateX(-100%); }
     }
 
     @media (min-width: 768px) {
-      #sidebar {
-        position: sticky;
-        top: 0;
-        transform: none !important;
-      }
-      #sidebar .md\:hidden {
-        display: none !important;
-      }
+      #sidebar { position: sticky; top: 0; transform: none !important; }
+      #sidebar .md\:hidden { display: none !important; }
     }
 
     #sidebarOverlay {
@@ -144,24 +117,10 @@
       text-align: left;
     }
 
-    .nav-btn:hover {
-      background-color: rgba(49, 46, 129, 0.75);
-      color: #ffffff;
-    }
+    .nav-btn:hover { background-color: rgba(49, 46, 129, 0.75); color: #ffffff; }
+    .nav-btn.bg-indigo-600 { background-color: #4f46e5; color: #ffffff; font-weight: 600; }
 
-    .nav-btn.bg-indigo-600 {
-      background-color: #4f46e5;
-      color: #ffffff;
-      font-weight: 600;
-    }
-
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background-color: #f8fafc;
-    }
+    main { flex: 1; display: flex; flex-direction: column; min-width: 0; background-color: #f8fafc; }
 
     main > div.bg-white {
       background-color: #ffffff;
@@ -172,11 +131,7 @@
       gap: 10px;
     }
 
-    @media (min-width: 768px) {
-      main > div.bg-white {
-        padding: 14px 32px;
-      }
-    }
+    @media (min-width: 768px) { main > div.bg-white { padding: 14px 32px; } }
 
     main > div.p-4 {
       padding: 16px;
@@ -186,11 +141,7 @@
       flex: 1;
     }
 
-    @media (min-width: 768px) {
-      main > div.p-4 {
-        padding: 32px;
-      }
-    }
+    @media (min-width: 768px) { main > div.p-4 { padding: 32px; } }
 
     section > .grid.grid-cols-2 {
       display: grid;
@@ -200,10 +151,7 @@
     }
 
     @media (min-width: 1024px) {
-      section > .grid.grid-cols-2 {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 16px;
-      }
+      section > .grid.grid-cols-2 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
     }
 
     section > .grid.grid-cols-1.lg\:grid-cols-3 {
@@ -213,47 +161,20 @@
       margin-top: 16px;
     }
 
-    @media (min-width: 1024px) {
-      section > .grid.grid-cols-1.lg\:grid-cols-3 {
-        grid-template-columns: 2fr 1fr;
-      }
-    }
+    @media (min-width: 1024px) { section > .grid.grid-cols-1.lg\:grid-cols-3 { grid-template-columns: 2fr 1fr; } }
 
-    .bg-white {
-      background-color: #ffffff;
-    }
-
-    .rounded-2xl {
-      border-radius: 16px;
-    }
-
-    .rounded-xl {
-      border-radius: 12px;
-    }
-
-    .rounded-lg {
-      border-radius: 8px;
-    }
-
-    .rounded-full {
-      border-radius: 9999px;
-    }
-
-    .border {
-      border: 1px solid #e2e8f0;
-    }
-
+    .bg-white { background-color: #ffffff; }
+    .rounded-2xl { border-radius: 16px; }
+    .rounded-xl { border-radius: 12px; }
+    .rounded-lg { border-radius: 8px; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border: 1px solid #e2e8f0; }
     .p-4 { padding: 16px; }
     .p-5 { padding: 20px; }
     .p-6 { padding: 24px; }
 
-    button, input, select, textarea {
-      font-family: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
+    button, input, select, textarea { font-family: inherit; }
+    button { cursor: pointer; }
 
     input[type="text"],
     input[type="number"],
@@ -270,27 +191,10 @@
       color: #0f172a;
     }
 
-    .overflow-x-auto {
-      overflow-x: auto;
-      width: 100%;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-
-    th, td {
-      padding: 8px 8px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    thead th {
-      background-color: #f1f5f9;
-      color: #334155;
-      font-weight: 600;
-    }
+    .overflow-x-auto { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 8px; border-bottom: 1px solid #e2e8f0; }
+    thead th { background-color: #f1f5f9; color: #334155; font-weight: 600; }
 
     .fixed.inset-0 {
       position: fixed;
@@ -302,9 +206,7 @@
       padding: 16px;
     }
 
-    .fixed.inset-0.flex {
-      display: flex !important;
-    }
+    .fixed.inset-0.flex { display: flex !important; }
 
     .fixed.inset-0 > div {
       background-color: #ffffff;
@@ -314,20 +216,9 @@
       width: 100%;
     }
 
-    .custom-scrollbar::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
-    }
-
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: #f1f5f9;
-      border-radius: 4px;
-    }
-
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
-    }
+    .custom-scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
     input[type=number]::-webkit-inner-spin-button,
     input[type=number]::-webkit-outer-spin-button {
@@ -463,7 +354,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="openSchoolSettingsModal()" class="text-xs text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1">
-            <i data-lucide="landmark" class="w-3.5 h-3.5"></i> Kop Surat, 2 Logo & TTD
+            <i data-lucide="landmark" class="w-3.5 h-3.5"></i> Kop Surat, Impor & TTD
           </button>
           <button type="button" onclick="syncNow(true)" class="text-xs text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sinkron Drive
@@ -604,10 +495,10 @@
             </div>
           </div>
 
-          <!-- Sub-panel: Tugas & UAS (Nilai Asli & Perbaikan Bersebelahan) -->
+          <!-- Sub-panel: Tugas & UAS -->
           <div id="panel-grades" class="space-y-4">
             <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-              <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-xs font-semibold text-slate-700">Kolom Tugas: <span id="taskCountBadge" class="text-indigo-600">3 / 15</span></span>
                   <button type="button" onclick="addTaskColumn()" id="btnAddTask" class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded-lg font-medium">+ Tugas</button>
@@ -616,7 +507,20 @@
                     <span id="remedialColsLabel">Sembunyikan Kolom Perbaikan</span>
                   </button>
                 </div>
-                <p class="text-[11px] text-slate-500">Kolom <b>Asli</b> & <b>Perbaikan</b> berada bersebelahan per tugas/UAS. Nilai perbaikan otomatis menggantikan nilai awal bila diisi.</p>
+
+                <!-- Pengaturan Persentase Bobot Manual -->
+                <div class="flex flex-wrap items-center gap-2 bg-indigo-50/80 border border-indigo-200 px-3 py-1.5 rounded-xl">
+                  <span class="text-xs font-bold text-indigo-950">Bobot Nilai:</span>
+                  <label class="text-xs font-medium text-slate-700 flex items-center gap-1">
+                    Tugas (%)
+                    <input type="number" id="taskWeightInput" min="0" max="100" value="60" onchange="updateClassWeights('task', this.value)" class="w-14 text-center py-0.5 px-1 text-xs font-bold border border-indigo-300 rounded-lg bg-white" />
+                  </label>
+                  <label class="text-xs font-medium text-slate-700 flex items-center gap-1">
+                    UAS (%)
+                    <input type="number" id="uasWeightInput" min="0" max="100" value="40" onchange="updateClassWeights('uas', this.value)" class="w-14 text-center py-0.5 px-1 text-xs font-bold border border-indigo-300 rounded-lg bg-white" />
+                  </label>
+                  <span id="weightTotalBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Total: 100%</span>
+                </div>
               </div>
               <div class="overflow-x-auto custom-scrollbar">
                 <table class="w-full text-left border-collapse text-xs">
@@ -655,6 +559,7 @@
                 <label class="text-xs font-semibold text-slate-700">Batas Ketuntasan (KKTP/KKM):
                   <input type="number" id="classKkmInput" min="0" max="100" value="75" onchange="updateClassKkm(this.value)" class="w-16 text-center py-1 px-2 ml-1 text-xs font-bold border border-indigo-200 rounded-lg bg-indigo-50/50 text-indigo-900" />
                 </label>
+                <span id="raporWeightInfoText" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-lg">Bobot Aktif: Tugas 60% • UAS 40%</span>
                 <span class="text-[11px] text-slate-500">Predikat: A (≥90), B (80–89), C (70–79), D (&lt;70)</span>
               </div>
               <button type="button" onclick="exportAllClassRaporPDF()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl">Cetak Semua Rapor Kelas (PDF)</button>
@@ -666,8 +571,8 @@
                     <tr>
                       <th class="py-3 px-3 font-semibold w-10">No</th>
                       <th class="py-3 px-3 font-semibold min-w-[160px]">Siswa & NIS</th>
-                      <th class="py-3 px-3 font-semibold text-center">Rata Tugas</th>
-                      <th class="py-3 px-3 font-semibold text-center">Nilai UAS</th>
+                      <th id="raporThAvgTask" class="py-3 px-3 font-semibold text-center">Rata Tugas (60%)</th>
+                      <th id="raporThUas" class="py-3 px-3 font-semibold text-center">Nilai UAS (40%)</th>
                       <th class="py-3 px-3 font-semibold text-center bg-indigo-50/70">Nilai Rapor</th>
                       <th class="py-3 px-3 font-semibold text-center">Predikat</th>
                       <th class="py-3 px-3 font-semibold text-center">Status</th>
@@ -881,7 +786,7 @@
     </div>
   </main>
 
-  <!-- MODAL PILIHAN EKSPOR NILAI (PERBAIKAN / ASLI / SEMUA) -->
+  <!-- MODAL PILIHAN EKSPOR NILAI -->
   <div id="exportOptionsModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b pb-3">
@@ -919,37 +824,82 @@
     </div>
   </div>
 
-  <!-- MODAL PENGATURAN KOP SURAT, 2 LOGO, ENTER & TEMPLATE -->
+  <!-- MODAL PENGATURAN KOP SURAT: IMPOR WORD/PDF/GAMBAR + EDITOR BOLD/SIZE/ENTER -->
   <div id="schoolSettingsModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-3">
-        <h3 class="font-bold text-slate-900">Kop Surat, 2 Logo & Tanda Tangan Ekspor</h3>
+        <h3 class="font-bold text-slate-900">Kop Surat, Impor (Word/PDF/Gambar) & Tanda Tangan</h3>
         <button type="button" onclick="closeModal('schoolSettingsModal')" class="text-slate-400 hover:text-slate-600">✕</button>
       </div>
 
-      <!-- Impor / Preset Template Kop -->
-      <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p class="text-xs font-bold text-indigo-950">Impor Template Kop Surat</p>
-          <p class="text-[11px] text-indigo-700">Gunakan template cepat atau impor file template (.json)</p>
+      <!-- Impor File Word / PDF / Gambar & Preset -->
+      <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-indigo-950">Impor Kop Surat Otomatis (Tanpa Ketik Manual)</p>
+            <p class="text-[11px] text-indigo-700">Ambil kop dari file Word (.docx), PDF (.pdf), atau Gambar kop surat.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="applyMin5KopTemplate()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1.5 rounded-lg">
+              Template MIN 5 Pessel
+            </button>
+            <label class="text-xs bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">
+              Impor JSON
+              <input type="file" accept=".json" onchange="importKopTemplateJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="exportKopTemplateJSON()" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-2.5 py-1.5 rounded-lg">
+              Simpan JSON
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="applyMin5KopTemplate()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1.5 rounded-lg">
-            Template MIN 5 Pessel
-          </button>
-          <label class="text-xs bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 font-semibold px-2.5 py-1.5 rounded-lg cursor-pointer">
-            Impor JSON
-            <input type="file" accept=".json" onchange="importKopTemplateJSON(event)" class="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="bg-white hover:bg-indigo-50 border border-indigo-200 rounded-xl p-2.5 text-center cursor-pointer transition">
+            <span class="block text-xs font-bold text-indigo-900">Impor Word (.docx)</span>
+            <span class="block text-[10px] text-slate-500">Teks & logo dokumen</span>
+            <input type="file" accept=".docx" onchange="importKopFromWord(event)" class="hidden" />
           </label>
-          <button type="button" onclick="exportKopTemplateJSON()" class="text-xs bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-2.5 py-1.5 rounded-lg">
-            Simpan Template
-          </button>
+          <label class="bg-white hover:bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-center cursor-pointer transition">
+            <span class="block text-xs font-bold text-rose-900">Impor PDF (.pdf)</span>
+            <span class="block text-[10px] text-slate-500">Ekstrak baris kop PDF</span>
+            <input type="file" accept=".pdf,application/pdf" onchange="importKopFromPDF(event)" class="hidden" />
+          </label>
+          <label class="bg-white hover:bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-center cursor-pointer transition">
+            <span class="block text-xs font-bold text-emerald-900">Impor Gambar Kop</span>
+            <span class="block text-[10px] text-slate-500">Potong logo + OCR teks</span>
+            <input type="file" accept="image/*" onchange="importKopFromImage(event)" class="hidden" />
+          </label>
         </div>
+
+        <div id="kopImportStatusBox" class="hidden text-xs font-medium text-indigo-900 bg-white border border-indigo-200 rounded-lg px-3 py-2"></div>
       </div>
 
-      <form onsubmit="saveSchoolSettingsForm(event)" class="space-y-3">
-        <!-- 2 Logo: Kiri Instansi & Kanan Sekolah -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <form onsubmit="saveSchoolSettingsForm(event)" class="space-y-3.5">
+        <!-- Mode Tampilan Kop -->
+        <div class="flex flex-wrap items-center gap-4 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-700">Mode Kop:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="kopRenderMode" value="structured" checked onchange="toggleKopModeUI()" />
+            <span>Teks & 2 Logo (Kiri - Kanan)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="kopRenderMode" value="banner" onchange="toggleKopModeUI()" />
+            <span>Gambar Banner Kop Utuh</span>
+          </label>
+        </div>
+
+        <!-- Mode Banner Kop Utuh -->
+        <div id="kopBannerBox" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Gambar Banner Kop Surat Utuh</label>
+            <button type="button" onclick="clearKopBanner()" class="text-[11px] text-rose-600 hover:underline">Hapus</button>
+          </div>
+          <img id="kopBannerPreview" src="" alt="Banner Kop" class="w-full max-h-28 object-contain bg-white border border-slate-200 rounded-lg p-1 hidden" />
+          <input type="file" id="kopBannerInput" accept="image/*" onchange="previewCompressedImage(event, 'kopBannerPreview', 1200)" class="text-xs w-full" />
+        </div>
+
+        <!-- Mode 2 Logo (Kiri & Kanan) -->
+        <div id="kopTwoLogosBox" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
               <label class="text-xs font-semibold text-slate-700">Logo Instansi (Kiri)</label>
@@ -969,18 +919,38 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Baris Kop Atas / Instansi (Bisa tekan Enter untuk baris baru)</label>
-          <textarea id="kopHeaderLineInput" rows="2" placeholder="Contoh: KEMENTERIAN AGAMA REPUBLIK INDONESIA&#10;KANTOR KEMENTERIAN AGAMA KABUPATEN PESISIR SELATAN" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+        <!-- Rich Editor Teks Kop (Bold, Size, Enter) -->
+        <div id="kopRichEditorBox" class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-800">Teks Kop Surat (Ketik Manual / Edit Hasil Impor)</label>
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button type="button" onclick="execKopCmd('bold')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-xs font-extrabold border border-slate-200" title="Bold">B</button>
+              <select onchange="if(this.value){applyKopFontSize(this.value);this.value='';}" class="text-xs bg-white border border-slate-200 rounded-lg px-2 py-1 font-medium">
+                <option value="">Ukuran (Size)</option>
+                <option value="10">10 pt</option>
+                <option value="11">11 pt</option>
+                <option value="12">12 pt</option>
+                <option value="14">14 pt</option>
+                <option value="16">16 pt</option>
+              </select>
+              <button type="button" onclick="insertKopNewLine()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-xs font-semibold border border-slate-200" title="Enter / Baris Baru">↵ Enter</button>
+            </div>
+          </div>
+
+          <div
+            id="kopRichEditor"
+            contenteditable="true"
+            oninput="updateKopLivePreview()"
+            class="min-h-[115px] w-full border border-slate-300 rounded-xl p-3 bg-white text-slate-900 focus:outline-none focus:border-indigo-500 leading-relaxed"
+          ></div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Madrasah * (Bisa tekan Enter)</label>
-          <textarea id="schoolNameInput" rows="2" required placeholder="Contoh: MIN 5 PESISIR SELATAN" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
+
+        <!-- Pratinjau Langsung Kop Surat -->
+        <div class="space-y-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pratinjau Kop Surat</span>
+          <div id="kopLivePreviewArea" class="p-3 rounded-xl border border-slate-200 bg-white"></div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat & Kontak Kop Surat (Bisa tekan Enter)</label>
-          <textarea id="kopAddressInput" rows="2" placeholder="Contoh: Jl. Raya Bayang, Kec. Bayang, Kab. Pesisir Selatan&#10;Email: min5pessel@kemenag.go.id" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs"></textarea>
-        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Mata Pelajaran / Ekstra</label>
@@ -988,7 +958,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Kota / Tempat TTD</label>
-            <input type="text" id="signCityInput" placeholder="Contoh: Painan" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+            <input type="text" id="signCityInput" placeholder="Contoh: Bayang" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1247,6 +1217,10 @@
   </div>
 
   <script>
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const STORAGE_KEY = 'edumanage_v5_database';
     const WEBHOOK_KEY = 'edumanage_drive_webhook_url';
     const LEGACY_KEYS = ['edumanage_v4_database', 'edumanage_v3_database'];
@@ -1261,24 +1235,17 @@
     let calendarViewMonth = new Date().getMonth();
     let selectedCalendarDate = todayIso;
 
-    function el(id) {
-      return document.getElementById(id);
-    }
-
-    function setText(id, text) {
-      const node = el(id);
-      if (node) node.textContent = text;
-    }
-
-    function setHtml(id, html) {
-      const node = el(id);
-      if (node) node.innerHTML = html;
-    }
+    function el(id) { return document.getElementById(id); }
+    function setText(id, text) { const node = el(id); if (node) node.textContent = text; }
+    function setHtml(id, html) { const node = el(id); if (node) node.innerHTML = html; }
 
     function createDefaultSchoolProfile() {
       return {
+        kopMode: 'structured',
+        kopBanner: '',
         agencyLogo: '',
         schoolLogo: '',
+        kopRichHtml: '',
         kopHeaderLine: '',
         schoolName: '',
         kopAddress: '',
@@ -1290,6 +1257,22 @@
       };
     }
 
+    function buildLegacyKopHtml(sp) {
+      if (!sp) return '';
+      const lines = [];
+      [sp.kopHeaderLine, sp.schoolName, sp.kopAddress].forEach((blk, idx) => {
+        if (!blk) return;
+        String(blk).split(/\r?\n/).forEach(l => {
+          const t = l.trim();
+          if (!t) return;
+          const sz = idx === 2 ? 10 : 14;
+          const fw = idx === 2 ? 'normal' : 'bold';
+          lines.push(`<div style="font-size:${sz}pt;font-weight:${fw};">${escapeHtml(t)}</div>`);
+        });
+      });
+      return lines.join('');
+    }
+
     function createDefaultClasses() {
       const classes = [];
       for (let i = 1; i <= 11; i++) {
@@ -1297,6 +1280,8 @@
           id: 'cls_' + Date.now() + '_' + i,
           name: 'Kelas ' + i,
           kkm: 75,
+          taskWeight: 60,
+          uasWeight: 40,
           taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'],
           students: [],
           behaviorLogs: []
@@ -1350,6 +1335,8 @@
         ? rawPeriod.classes.map(cls => ({
             ...cls,
             kkm: typeof cls.kkm === 'number' && !isNaN(cls.kkm) ? cls.kkm : 75,
+            taskWeight: typeof cls.taskWeight === 'number' && !isNaN(cls.taskWeight) ? cls.taskWeight : 60,
+            uasWeight: typeof cls.uasWeight === 'number' && !isNaN(cls.uasWeight) ? cls.uasWeight : 40,
             taskNames: Array.isArray(cls.taskNames) && cls.taskNames.length > 0 ? cls.taskNames : ['Tugas 1', 'Tugas 2', 'Tugas 3'],
             students: Array.isArray(cls.students)
               ? cls.students.map(st => ({
@@ -1515,7 +1502,11 @@
       const period = appState.periods[key];
       if (!Array.isArray(period.events)) period.events = [];
       if (!Array.isArray(period.journals)) period.journals = [];
-      period.classes.forEach(c => { if (!Array.isArray(c.behaviorLogs)) c.behaviorLogs = []; });
+      period.classes.forEach(c => {
+        if (!Array.isArray(c.behaviorLogs)) c.behaviorLogs = [];
+        if (typeof c.taskWeight !== 'number' || isNaN(c.taskWeight)) c.taskWeight = 60;
+        if (typeof c.uasWeight !== 'number' || isNaN(c.uasWeight)) c.uasWeight = Math.max(0, 100 - c.taskWeight);
+      });
       if (!currentClassId || !period.classes.some(c => c.id === currentClassId)) {
         currentClassId = period.classes.length > 0 ? period.classes[0].id : null;
       }
@@ -1525,18 +1516,105 @@
     function getActiveClass() { const p = getActivePeriod(); return p.classes.find(c => c.id === currentClassId) || null; }
 
     // =========================================================================
-    // KOP SURAT, 2 LOGO (KIRI & KANAN), ENTER (\n), TEMPLATE & PDF TIMES NEW ROMAN 12
+    // KOP SURAT: IMPOR WORD / PDF / GAMBAR + EDITOR BOLD, SIZE, ENTER
     // =========================================================================
+    function parseRichKopLines(htmlStr) {
+      if (!htmlStr) return [];
+      const container = document.createElement('div');
+      container.innerHTML = htmlStr;
+      const results = [];
+
+      function walkBlock(node, inheritedBold = false, inheritedItalic = false, inheritedSize = 12) {
+        if (node.nodeType === Node.TEXT_NODE) {
+          const parts = node.textContent.split(/\r?\n/);
+          parts.forEach((p, i) => {
+            if (i > 0) results.push({ text: '', bold: inheritedBold, italic: inheritedItalic, size: inheritedSize });
+            if (p.trim()) {
+              if (results.length === 0) results.push({ text: p, bold: inheritedBold, italic: inheritedItalic, size: inheritedSize });
+              else {
+                const last = results[results.length - 1];
+                if (last.text === '') {
+                  last.text = p;
+                  last.bold = inheritedBold;
+                  last.italic = inheritedItalic;
+                  last.size = inheritedSize;
+                } else {
+                  last.text += p;
+                }
+              }
+            }
+          });
+          return;
+        }
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+        const tag = node.tagName.toUpperCase();
+        if (tag === 'BR') {
+          results.push({ text: '', bold: inheritedBold, italic: inheritedItalic, size: inheritedSize });
+          return;
+        }
+
+        const isBlock = ['DIV', 'P', 'H1', 'H2', 'H3', 'H4', 'LI'].includes(tag);
+        const styleAttr = node.getAttribute('style') || '';
+        const fwMatch = styleAttr.match(/font-weight\s*:\s*([^;]+)/i);
+        const fsMatch = styleAttr.match(/font-size\s*:\s*(\d+(?:\.\d+)?)\s*(pt|px)?/i);
+        const fontAttrSize = node.getAttribute('size');
+
+        let bold = inheritedBold || tag === 'B' || tag === 'STRONG' || ['H1', 'H2', 'H3'].includes(tag);
+        if (fwMatch) {
+          const fwVal = fwMatch[1].trim().toLowerCase();
+          bold = fwVal === 'bold' || parseInt(fwVal, 10) >= 600;
+        }
+        let italic = inheritedItalic || tag === 'I' || tag === 'EM';
+        let size = inheritedSize;
+        if (fsMatch) {
+          const num = parseFloat(fsMatch[1]);
+          const unit = (fsMatch[2] || 'pt').toLowerCase();
+          size = unit === 'px' ? Math.round(num * 0.75) : num;
+        } else if (fontAttrSize) {
+          const map = { '1': 10, '2': 11, '3': 12, '4': 14, '5': 16, '6': 18, '7': 20 };
+          size = map[fontAttrSize] || 12;
+        }
+
+        if (isBlock && results.length > 0 && results[results.length - 1].text !== '') {
+          results.push({ text: '', bold, italic, size });
+        }
+
+        Array.from(node.childNodes).forEach(child => walkBlock(child, bold, italic, size));
+
+        if (isBlock) {
+          results.push({ text: '', bold, italic, size });
+        }
+      }
+
+      Array.from(container.childNodes).forEach(n => walkBlock(n, false, false, 12));
+      return results.map(r => ({ ...r, text: r.text.trim() })).filter(r => r.text.length > 0);
+    }
+
+    function getKopPlainLines(sp) {
+      if (sp.kopRichHtml) {
+        const parsed = parseRichKopLines(sp.kopRichHtml);
+        if (parsed.length > 0) return parsed.map(p => p.text);
+      }
+      const lines = [];
+      [sp.kopHeaderLine, sp.schoolName, sp.kopAddress].forEach(blk => {
+        if (!blk) return;
+        String(blk).split(/\r?\n/).forEach(l => { if (l.trim()) lines.push(l.trim()); });
+      });
+      return lines;
+    }
+
     function renderSchoolBadge() {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
       const badge = el('schoolIdentityBadge');
       const textEl = el('schoolIdentityBadgeText');
       if (!badge || !textEl) return;
-      const firstSchoolLine = (sp.schoolName || '').split('\n')[0].trim();
-      if (firstSchoolLine || sp.teacherName) {
+      const lines = getKopPlainLines(sp);
+      const titleLine = lines[1] || lines[0] || '';
+      if (titleLine || sp.teacherName || sp.kopBanner) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200';
-        const logos = [sp.agencyLogo ? 'Logo Kiri' : '', sp.schoolLogo ? 'Logo Kanan' : ''].filter(Boolean).join('+');
-        textEl.textContent = [firstSchoolLine, sp.teacherName, logos].filter(Boolean).join(' • ');
+        const modeTag = sp.kopMode === 'banner' && sp.kopBanner ? 'Banner Kop' : [sp.agencyLogo ? 'Logo Kiri' : '', sp.schoolLogo ? 'Logo Kanan' : ''].filter(Boolean).join('+');
+        textEl.textContent = [titleLine, sp.teacherName, modeTag].filter(Boolean).join(' • ');
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200';
         textEl.textContent = 'Kop Surat & Identitas Belum Diatur';
@@ -1545,6 +1623,20 @@
 
     function openSchoolSettingsModal() {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
+      const statusBox = el('kopImportStatusBox');
+      if (statusBox) { statusBox.classList.add('hidden'); statusBox.textContent = ''; }
+
+      const modeRadios = document.querySelectorAll('input[name="kopRenderMode"]');
+      modeRadios.forEach(r => { r.checked = r.value === (sp.kopMode || 'structured'); });
+      toggleKopModeUI();
+
+      const bannerPrev = el('kopBannerPreview');
+      if (el('kopBannerInput')) el('kopBannerInput').value = '';
+      if (bannerPrev) {
+        if (sp.kopBanner) { bannerPrev.src = sp.kopBanner; bannerPrev.classList.remove('hidden'); }
+        else { bannerPrev.src = ''; bannerPrev.classList.add('hidden'); }
+      }
+
       const agencyPrev = el('agencyLogoPreview');
       const schoolPrev = el('schoolLogoPreview');
       if (el('agencyLogoInput')) el('agencyLogoInput').value = '';
@@ -1559,15 +1651,99 @@
         else { schoolPrev.src = ''; schoolPrev.classList.add('hidden'); }
       }
 
-      if (el('kopHeaderLineInput')) el('kopHeaderLineInput').value = sp.kopHeaderLine || '';
-      if (el('schoolNameInput')) el('schoolNameInput').value = sp.schoolName || '';
-      if (el('kopAddressInput')) el('kopAddressInput').value = sp.kopAddress || '';
+      const editor = el('kopRichEditor');
+      if (editor) {
+        editor.innerHTML = sp.kopRichHtml || buildLegacyKopHtml(sp) || '';
+      }
+
       if (el('subjectNameInput')) el('subjectNameInput').value = sp.subjectName || '';
       if (el('signCityInput')) el('signCityInput').value = sp.signCity || '';
       if (el('teacherNameInput')) el('teacherNameInput').value = sp.teacherName || '';
       if (el('teacherNipInput')) el('teacherNipInput').value = sp.teacherNip || '';
       if (el('signDateInput')) el('signDateInput').value = sp.signDate || todayIso;
+
+      updateKopLivePreview();
       openModal('schoolSettingsModal');
+      refreshIconsSafe();
+    }
+
+    function toggleKopModeUI() {
+      const mode = document.querySelector('input[name="kopRenderMode"]:checked')?.value || 'structured';
+      const bannerBox = el('kopBannerBox');
+      const twoLogosBox = el('kopTwoLogosBox');
+      const editorBox = el('kopRichEditorBox');
+      if (bannerBox) bannerBox.classList.toggle('hidden', mode !== 'banner');
+      if (twoLogosBox) twoLogosBox.classList.toggle('hidden', mode === 'banner');
+      if (editorBox) editorBox.classList.toggle('hidden', mode === 'banner');
+      updateKopLivePreview();
+    }
+
+    function execKopCmd(cmd) {
+      const editor = el('kopRichEditor');
+      if (!editor) return;
+      editor.focus();
+      document.execCommand(cmd, false, null);
+      updateKopLivePreview();
+    }
+
+    function applyKopFontSize(ptSize) {
+      const editor = el('kopRichEditor');
+      if (!editor) return;
+      editor.focus();
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        const span = document.createElement('span');
+        span.style.fontSize = ptSize + 'pt';
+        const range = sel.getRangeAt(0);
+        const contents = range.extractContents();
+        span.appendChild(contents);
+        range.insertNode(span);
+      } else {
+        document.execCommand('fontSize', false, '4');
+        editor.querySelectorAll('font[size="4"]').forEach(f => {
+          const sp = document.createElement('span');
+          sp.style.fontSize = ptSize + 'pt';
+          sp.innerHTML = f.innerHTML;
+          f.replaceWith(sp);
+        });
+      }
+      updateKopLivePreview();
+    }
+
+    function insertKopNewLine() {
+      const editor = el('kopRichEditor');
+      if (!editor) return;
+      editor.focus();
+      document.execCommand('insertHTML', false, '<br>');
+      updateKopLivePreview();
+    }
+
+    function updateKopLivePreview() {
+      const preview = el('kopLivePreviewArea');
+      if (!preview) return;
+      const mode = document.querySelector('input[name="kopRenderMode"]:checked')?.value || 'structured';
+      if (mode === 'banner') {
+        const bannerPrev = el('kopBannerPreview');
+        if (bannerPrev && !bannerPrev.classList.contains('hidden') && bannerPrev.src) {
+          preview.innerHTML = `<img src="${bannerPrev.src}" alt="Banner Kop" class="w-full max-h-24 object-contain mx-auto" />`;
+        } else {
+          preview.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Unggah gambar kop surat untuk melihat pratinjau banner.</p>`;
+        }
+        return;
+      }
+
+      const agencyPrev = el('agencyLogoPreview');
+      const schoolPrev = el('schoolLogoPreview');
+      const leftLogo = agencyPrev && !agencyPrev.classList.contains('hidden') && agencyPrev.src ? `<img src="${agencyPrev.src}" class="w-12 h-12 object-contain shrink-0" />` : '';
+      const rightLogo = schoolPrev && !schoolPrev.classList.contains('hidden') && schoolPrev.src ? `<img src="${schoolPrev.src}" class="w-12 h-12 object-contain shrink-0" />` : '';
+      const editorHtml = el('kopRichEditor')?.innerHTML || '<div style="font-size:12pt;color:#94a3b8;">Teks kop surat akan tampil di sini...</div>';
+
+      preview.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2" style="border-bottom: 3px double #0f172a;">
+          ${leftLogo}
+          <div class="flex-1 text-center leading-snug">${editorHtml}</div>
+          ${rightLogo}
+        </div>`;
     }
 
     function clearLogo(which) {
@@ -1580,30 +1756,190 @@
         const prev = el('schoolLogoPreview');
         if (prev) { prev.src = ''; prev.classList.add('hidden'); }
       }
+      updateKopLivePreview();
+    }
+
+    function clearKopBanner() {
+      if (el('kopBannerInput')) el('kopBannerInput').value = '';
+      const prev = el('kopBannerPreview');
+      if (prev) { prev.src = ''; prev.classList.add('hidden'); }
+      updateKopLivePreview();
+    }
+
+    function setKopImportStatus(msg) {
+      const box = el('kopImportStatusBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function fillEditorFromImportedLines(lines) {
+      const cleanLines = lines.map(l => l.trim()).filter(Boolean).slice(0, 6);
+      if (cleanLines.length === 0) return;
+      const html = cleanLines.map((line, idx) => {
+        const isAddress = idx === cleanLines.length - 1 && cleanLines.length > 2;
+        const size = isAddress ? 10 : 14;
+        const weight = isAddress ? 'normal' : 'bold';
+        return `<div style="font-size:${size}pt;font-weight:${weight};">${escapeHtml(line)}</div>`;
+      }).join('');
+      const editor = el('kopRichEditor');
+      if (editor) editor.innerHTML = html;
+      updateKopLivePreview();
+    }
+
+    async function importKopFromWord(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!window.mammoth) { alert('Pustaka pembaca Word belum termuat. Periksa koneksi internet.'); return; }
+      setKopImportStatus('Membaca kop surat dari file Word (.docx)...');
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const result = await window.mammoth.convertToHtml({ arrayBuffer });
+        const temp = document.createElement('div');
+        temp.innerHTML = result.value;
+
+        const imgs = temp.querySelectorAll('img');
+        if (imgs.length >= 1 && imgs[0].src) {
+          const p1 = el('agencyLogoPreview');
+          if (p1) { p1.src = imgs[0].src; p1.classList.remove('hidden'); }
+        }
+        if (imgs.length >= 2 && imgs[1].src) {
+          const p2 = el('schoolLogoPreview');
+          if (p2) { p2.src = imgs[1].src; p2.classList.remove('hidden'); }
+        }
+
+        const rawText = temp.innerText || temp.textContent || '';
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        fillEditorFromImportedLines(lines);
+        setKopImportStatus(`Berhasil mengimpor ${Math.min(6, lines.length)} baris kop dari Word${imgs.length > 0 ? ` beserta ${Math.min(2, imgs.length)} logo` : ''}!`);
+      } catch (err) {
+        setKopImportStatus('Gagal membaca file Word (.docx). Pastikan format file valid.');
+      }
+      event.target.value = '';
+    }
+
+    async function importKopFromPDF(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!window.pdfjsLib) { alert('Pustaka pembaca PDF belum termuat.'); return; }
+      setKopImportStatus('Mengekstrak teks kop surat dari halaman pertama PDF...');
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const page = await pdf.getPage(1);
+        const textContent = await page.getTextContent();
+
+        const rowsMap = new Map();
+        textContent.items.forEach(item => {
+          const y = Math.round(item.transform[5] / 4) * 4;
+          if (!rowsMap.has(y)) rowsMap.set(y, []);
+          rowsMap.get(y).push({ x: item.transform[4], str: item.str });
+        });
+
+        const sortedY = Array.from(rowsMap.keys()).sort((a, b) => b - a);
+        const lines = sortedY.map(y => {
+          const items = rowsMap.get(y).sort((a, b) => a.x - b.x);
+          return items.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim();
+        }).filter(Boolean);
+
+        fillEditorFromImportedLines(lines);
+        setKopImportStatus(`Berhasil mengimpor ${Math.min(6, lines.length)} baris teks kop dari PDF! Silakan sesuaikan Bold/Size jika perlu.`);
+      } catch (err) {
+        setKopImportStatus('Gagal membaca file PDF. Jika PDF berupa hasil scan gambar, gunakan tombol "Impor Gambar Kop".');
+      }
+      event.target.value = '';
+    }
+
+    async function importKopFromImage(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      setKopImportStatus('Memproses gambar kop surat, memotong logo kiri-kanan, & membaca teks (OCR)...');
+
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const img = new Image();
+        img.onload = async () => {
+          const bannerCanvas = document.createElement('canvas');
+          const maxBannerW = 1200;
+          const scaleB = img.width > maxBannerW ? (maxBannerW / img.width) : 1;
+          bannerCanvas.width = Math.round(img.width * scaleB);
+          bannerCanvas.height = Math.round(img.height * scaleB);
+          bannerCanvas.getContext('2d').drawImage(img, 0, 0, bannerCanvas.width, bannerCanvas.height);
+          const bannerDataUrl = bannerCanvas.toDataURL('image/png');
+          const bannerPrev = el('kopBannerPreview');
+          if (bannerPrev) { bannerPrev.src = bannerDataUrl; bannerPrev.classList.remove('hidden'); }
+
+          if (img.width > img.height * 2.2) {
+            const cropW = Math.round(img.width * 0.165);
+            const cropH = img.height;
+
+            const leftC = document.createElement('canvas');
+            leftC.width = cropW; leftC.height = cropH;
+            leftC.getContext('2d').drawImage(img, 0, 0, cropW, cropH, 0, 0, cropW, cropH);
+            const leftPrev = el('agencyLogoPreview');
+            if (leftPrev) { leftPrev.src = leftC.toDataURL('image/png'); leftPrev.classList.remove('hidden'); }
+
+            const rightC = document.createElement('canvas');
+            rightC.width = cropW; rightC.height = cropH;
+            rightC.getContext('2d').drawImage(img, img.width - cropW, 0, cropW, cropH, 0, 0, cropW, cropH);
+            const rightPrev = el('schoolLogoPreview');
+            if (rightPrev) { rightPrev.src = rightC.toDataURL('image/png'); rightPrev.classList.remove('hidden'); }
+          }
+
+          updateKopLivePreview();
+
+          if (window.Tesseract) {
+            try {
+              const midX = img.width > img.height * 2.2 ? Math.round(img.width * 0.17) : 0;
+              const midW = img.width > img.height * 2.2 ? Math.round(img.width * 0.66) : img.width;
+              const ocrCanvas = document.createElement('canvas');
+              ocrCanvas.width = midW;
+              ocrCanvas.height = img.height;
+              ocrCanvas.getContext('2d').drawImage(img, midX, 0, midW, img.height, 0, 0, midW, img.height);
+
+              const res = await window.Tesseract.recognize(ocrCanvas, 'ind+eng');
+              const lines = (res?.data?.text || '').split(/\r?\n/).map(l => l.replace(/[|_]+/g, ' ').trim()).filter(l => l.length > 3);
+              if (lines.length > 0) {
+                fillEditorFromImportedLines(lines);
+                setKopImportStatus('Gambar kop berhasil diproses! Logo kiri-kanan & teks OCR telah diekstrak. Kamu juga bisa memilih mode "Gambar Banner Kop Utuh".');
+              } else {
+                setKopImportStatus('Gambar kop dimuat! Pilih mode "Gambar Banner Kop Utuh" atau ketik teks pada editor di bawah.');
+              }
+            } catch (ocrErr) {
+              setKopImportStatus('Gambar kop dimuat sebagai Banner & Logo. Silakan periksa teks pada editor.');
+            }
+          } else {
+            setKopImportStatus('Gambar kop berhasil dimuat!');
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
     }
 
     function applyMin5KopTemplate() {
-      if (el('kopHeaderLineInput')) {
-        el('kopHeaderLineInput').value = 'KEMENTERIAN AGAMA REPUBLIK INDONESIA\nKANTOR KEMENTERIAN AGAMA KABUPATEN PESISIR SELATAN';
-      }
-      if (el('schoolNameInput')) {
-        el('schoolNameInput').value = 'MIN 5 PESISIR SELATAN';
-      }
-      if (el('kopAddressInput')) {
-        el('kopAddressInput').value = 'Kecamatan Bayang, Kabupaten Pesisir Selatan, Sumatera Barat';
+      const editor = el('kopRichEditor');
+      if (editor) {
+        editor.innerHTML = [
+          `<div style="font-size:14pt;font-weight:bold;">KEMENTERIAN AGAMA REPUBLIK INDONESIA</div>`,
+          `<div style="font-size:14pt;font-weight:bold;">MADRASAH IBTIDAIYAH NEGERI 5 PESISIR SELATAN</div>`,
+          `<div style="font-size:14pt;font-weight:bold;">KECAMATAN BAYANG KABUPATEN PESISIR SELATAN</div>`,
+          `<div style="font-size:10pt;font-weight:normal;">JL. Bundo Kandung Telp. 0756—441440 / E-Mail: MIN_Pasarbaru1969@yahoo.co.id</div>`
+        ].join('');
       }
       if (el('signCityInput') && !el('signCityInput').value) {
-        el('signCityInput').value = 'Pesisir Selatan';
+        el('signCityInput').value = 'Bayang';
       }
-      alert('Template MIN 5 Pesisir Selatan diterapkan ke form. Kamu bisa menekan Enter untuk menambah baris atau mengganti teks sesuai kebutuhan.');
+      updateKopLivePreview();
+      setKopImportStatus('Preset teks kop MIN 5 Pesisir Selatan diterapkan! Unggah Logo Kiri & Logo Kanan (atau impor gambar kop suratmu) lalu simpan.');
     }
 
     function exportKopTemplateJSON() {
       const payload = {
-        templateType: 'edumanage_kop_template_v1',
-        kopHeaderLine: el('kopHeaderLineInput')?.value || '',
-        schoolName: el('schoolNameInput')?.value || '',
-        kopAddress: el('kopAddressInput')?.value || '',
+        templateType: 'edumanage_kop_template_v2',
+        kopMode: document.querySelector('input[name="kopRenderMode"]:checked')?.value || 'structured',
+        kopRichHtml: el('kopRichEditor')?.innerHTML || '',
         subjectName: el('subjectNameInput')?.value || '',
         signCity: el('signCityInput')?.value || '',
         teacherName: el('teacherNameInput')?.value || '',
@@ -1613,7 +1949,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Template_Kop_${(payload.schoolName || 'Sekolah').replace(/\s+/g, '_')}.json`;
+      a.download = `Template_Kop_Surat.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1625,14 +1961,16 @@
       reader.onload = e => {
         try {
           const tpl = JSON.parse(e.target.result);
-          if (el('kopHeaderLineInput') && tpl.kopHeaderLine !== undefined) el('kopHeaderLineInput').value = tpl.kopHeaderLine;
-          if (el('schoolNameInput') && tpl.schoolName !== undefined) el('schoolNameInput').value = tpl.schoolName;
-          if (el('kopAddressInput') && tpl.kopAddress !== undefined) el('kopAddressInput').value = tpl.kopAddress;
+          if (tpl.kopRichHtml && el('kopRichEditor')) el('kopRichEditor').innerHTML = tpl.kopRichHtml;
+          else if (tpl.kopHeaderLine || tpl.schoolName) {
+            el('kopRichEditor').innerHTML = buildLegacyKopHtml(tpl);
+          }
           if (el('subjectNameInput') && tpl.subjectName !== undefined) el('subjectNameInput').value = tpl.subjectName;
           if (el('signCityInput') && tpl.signCity !== undefined) el('signCityInput').value = tpl.signCity;
           if (el('teacherNameInput') && tpl.teacherName !== undefined) el('teacherNameInput').value = tpl.teacherName;
           if (el('teacherNipInput') && tpl.teacherNip !== undefined) el('teacherNipInput').value = tpl.teacherNip;
-          alert('Template kop berhasil diimpor!');
+          updateKopLivePreview();
+          setKopImportStatus('Template kop JSON berhasil diimpor!');
         } catch (err) {
           alert('File template kop tidak valid.');
         }
@@ -1643,17 +1981,26 @@
 
     function saveSchoolSettingsForm(e) {
       e.preventDefault();
+      const kopMode = document.querySelector('input[name="kopRenderMode"]:checked')?.value || 'structured';
+      const bannerPrev = el('kopBannerPreview');
       const agencyPrev = el('agencyLogoPreview');
       const schoolPrev = el('schoolLogoPreview');
+
+      const kopBanner = bannerPrev && !bannerPrev.classList.contains('hidden') && bannerPrev.src ? bannerPrev.src : '';
       const agencyLogo = agencyPrev && !agencyPrev.classList.contains('hidden') && agencyPrev.src ? agencyPrev.src : '';
       const schoolLogo = schoolPrev && !schoolPrev.classList.contains('hidden') && schoolPrev.src ? schoolPrev.src : '';
+      const kopRichHtml = el('kopRichEditor')?.innerHTML || '';
+      const plainLines = parseRichKopLines(kopRichHtml).map(l => l.text);
 
       appState.schoolProfile = {
+        kopMode,
+        kopBanner,
         agencyLogo,
         schoolLogo,
-        kopHeaderLine: (el('kopHeaderLineInput')?.value || '').trim(),
-        schoolName: (el('schoolNameInput')?.value || '').trim(),
-        kopAddress: (el('kopAddressInput')?.value || '').trim(),
+        kopRichHtml,
+        kopHeaderLine: plainLines[0] || '',
+        schoolName: plainLines[1] || plainLines[0] || '',
+        kopAddress: plainLines.slice(2).join('\n'),
         subjectName: (el('subjectNameInput')?.value || '').trim(),
         signCity: (el('signCityInput')?.value || '').trim(),
         teacherName: (el('teacherNameInput')?.value || '').trim(),
@@ -1665,30 +2012,11 @@
       refreshAllUI();
     }
 
-    function splitLinesWithEnter(text, doc, maxWidth) {
-      if (!text) return [];
-      const rawLines = String(text).split(/\r?\n/);
-      const result = [];
-      rawLines.forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) {
-          result.push('');
-          return;
-        }
-        const wrapped = doc.splitTextToSize(trimmed.toUpperCase(), maxWidth);
-        wrapped.forEach(w => result.push(w));
-      });
-      return result;
-    }
-
     function getExcelKopRows(docTitle, subtitle) {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
       const rows = [];
-      [sp.kopHeaderLine, sp.schoolName, sp.kopAddress].forEach(block => {
-        if (!block) return;
-        String(block).split(/\r?\n/).forEach(line => {
-          if (line.trim()) rows.push([line.trim().toUpperCase()]);
-        });
+      getKopPlainLines(sp).forEach(line => {
+        if (line.trim()) rows.push([line.trim()]);
       });
       rows.push([docTitle]);
       rows.push([
@@ -1715,75 +2043,90 @@
       return 'JPEG';
     }
 
-    // Kop PDF: Times New Roman ukuran 12 seragam, 2 logo (kiri & kanan), mendukung enter (\n)
     function drawPdfKopHeader(doc, title, subtitle) {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
       const pageWidth = doc.internal.pageSize.getWidth();
-      const hasLeftLogo = Boolean(sp.agencyLogo);
-      const hasRightLogo = Boolean(sp.schoolLogo);
-      const logoSize = 18;
       const marginX = 14;
-      const logoY = 10;
+      let cursorY = 12;
 
-      const leftBound = hasLeftLogo ? (marginX + logoSize + 4) : marginX;
-      const rightBound = hasRightLogo ? (pageWidth - marginX - logoSize - 4) : (pageWidth - marginX);
-      const maxKopTextWidth = Math.max(40, rightBound - leftBound);
-      const textCenterX = (leftBound + rightBound) / 2;
+      if (sp.kopMode === 'banner' && sp.kopBanner) {
+        const bannerW = pageWidth - (marginX * 2);
+        const bannerH = 26;
+        try {
+          doc.addImage(sp.kopBanner, detectImageFormat(sp.kopBanner), marginX, 9, bannerW, bannerH);
+        } catch (e) {}
+        cursorY = 38;
+      } else {
+        const hasLeftLogo = Boolean(sp.agencyLogo);
+        const hasRightLogo = Boolean(sp.schoolLogo);
+        const logoSize = 20;
+        const logoY = 9;
 
-      doc.setFont('times', 'normal');
+        const leftBound = hasLeftLogo ? (marginX + logoSize + 4) : marginX;
+        const rightBound = hasRightLogo ? (pageWidth - marginX - logoSize - 4) : (pageWidth - marginX);
+        const maxKopTextWidth = Math.max(40, rightBound - leftBound);
+        const textCenterX = (leftBound + rightBound) / 2;
+
+        const richLines = sp.kopRichHtml
+          ? parseRichKopLines(sp.kopRichHtml)
+          : getKopPlainLines(sp).map((t, i) => ({ text: t, bold: i < 3, italic: false, size: i >= 3 ? 10 : 13 }));
+
+        cursorY = 14;
+        richLines.forEach(item => {
+          const styleStr = item.bold && item.italic ? 'bolditalic' : (item.bold ? 'bold' : (item.italic ? 'italic' : 'normal'));
+          const fSize = Math.min(16, Math.max(9, item.size || 12));
+          doc.setFont('times', styleStr);
+          doc.setFontSize(fSize);
+          doc.setTextColor(15, 23, 42);
+
+          const wrapped = doc.splitTextToSize(item.text, maxKopTextWidth);
+          const stepY = fSize * 0.43;
+          wrapped.forEach(w => {
+            doc.text(w, textCenterX, cursorY, { align: 'center' });
+            cursorY += stepY;
+          });
+        });
+
+        if (hasLeftLogo) {
+          try {
+            doc.addImage(sp.agencyLogo, detectImageFormat(sp.agencyLogo), marginX, logoY, logoSize, logoSize);
+          } catch (e) {}
+        }
+        if (hasRightLogo) {
+          try {
+            doc.addImage(sp.schoolLogo, detectImageFormat(sp.schoolLogo), pageWidth - marginX - logoSize, logoY, logoSize, logoSize);
+          } catch (e) {}
+        }
+
+        const logoBottom = (hasLeftLogo || hasRightLogo) ? (logoY + logoSize + 2) : 16;
+        cursorY = Math.max(cursorY, logoBottom);
+
+        const kopLineY = cursorY + 1;
+        doc.setDrawColor(15, 23, 42);
+        doc.setLineWidth(0.75);
+        doc.line(marginX, kopLineY, pageWidth - marginX, kopLineY);
+        doc.setLineWidth(0.25);
+        doc.line(marginX, kopLineY + 1.3, pageWidth - marginX, kopLineY + 1.3);
+        cursorY = kopLineY + 2;
+      }
+
+      const titleY = cursorY + 6;
+      doc.setFont('times', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(15, 23, 42);
-
-      const kopLines = [
-        ...splitLinesWithEnter(sp.kopHeaderLine, doc, maxKopTextWidth),
-        ...splitLinesWithEnter(sp.schoolName, doc, maxKopTextWidth),
-        ...splitLinesWithEnter(sp.kopAddress, doc, maxKopTextWidth)
-      ];
-
-      let cursorY = 14;
-      const lineHeight = 5.2;
-      kopLines.forEach(line => {
-        if (line !== '') {
-          doc.text(line, textCenterX, cursorY, { align: 'center' });
-        }
-        cursorY += lineHeight;
-      });
-
-      if (hasLeftLogo) {
-        try {
-          doc.addImage(sp.agencyLogo, detectImageFormat(sp.agencyLogo), marginX, logoY, logoSize, logoSize);
-        } catch (e) {}
-      }
-      if (hasRightLogo) {
-        try {
-          doc.addImage(sp.schoolLogo, detectImageFormat(sp.schoolLogo), pageWidth - marginX - logoSize, logoY, logoSize, logoSize);
-        } catch (e) {}
-      }
-
-      const logoBottom = (hasLeftLogo || hasRightLogo) ? (logoY + logoSize + 2) : 16;
-      cursorY = Math.max(cursorY, logoBottom);
-
-      const kopLineY = cursorY + 1;
-      doc.setDrawColor(15, 23, 42);
-      doc.setLineWidth(0.7);
-      doc.line(marginX, kopLineY, pageWidth - marginX, kopLineY);
-      doc.setLineWidth(0.25);
-      doc.line(marginX, kopLineY + 1.3, pageWidth - marginX, kopLineY + 1.3);
-
-      const titleY = kopLineY + 7;
-      doc.setFont('times', 'normal');
-      doc.setFontSize(12);
       doc.text(title, marginX, titleY);
 
+      doc.setFont('times', 'normal');
+      doc.setFontSize(11);
       const metaLine = [
         subtitle,
         sp.subjectName ? `Mapel/Ekstra: ${sp.subjectName}` : '',
         `TA ${appState.activeYear} • Semester ${appState.activeSemester}`
       ].filter(Boolean).join('  |  ');
       const metaLines = doc.splitTextToSize(metaLine, pageWidth - (marginX * 2));
-      doc.text(metaLines, marginX, titleY + 5.5);
+      doc.text(metaLines, marginX, titleY + 5);
 
-      const dividerY = titleY + 5.5 + (metaLines.length * 5.2) + 1.5;
+      const dividerY = titleY + 5 + (metaLines.length * 4.8) + 1.5;
       doc.setDrawColor(148, 163, 184);
       doc.line(marginX, dividerY, pageWidth - marginX, dividerY);
 
@@ -1892,6 +2235,8 @@
         id: 'cls_' + Date.now() + '_' + idx,
         name: cls.name,
         kkm: cls.kkm || 75,
+        taskWeight: typeof cls.taskWeight === 'number' ? cls.taskWeight : 60,
+        uasWeight: typeof cls.uasWeight === 'number' ? cls.uasWeight : 40,
         taskNames: [...cls.taskNames],
         behaviorLogs: [],
         students: cls.students.map((st, sIdx) => ({
@@ -1940,6 +2285,13 @@
       refreshAllUI();
     }
 
+    // PERHITUNGAN NILAI DENGAN BOBOT PERSENTASE MANUAL
+    function getClassWeights(cls) {
+      const tw = cls && typeof cls.taskWeight === 'number' && !isNaN(cls.taskWeight) ? cls.taskWeight : 60;
+      const uw = cls && typeof cls.uasWeight === 'number' && !isNaN(cls.uasWeight) ? cls.uasWeight : 40;
+      return { taskWeight: tw, uasWeight: uw };
+    }
+
     function getEffectiveTaskValue(student, taskIdx) {
       const rem = parseFloat(student.remedialTasks?.[taskIdx]);
       if (!isNaN(rem)) return rem;
@@ -1948,7 +2300,7 @@
       return NaN;
     }
 
-    function calculateStudentScores(student, taskCount) {
+    function calculateStudentScores(student, taskCount, cls = null) {
       let sumTasks = 0, filledTasks = 0;
       for (let i = 0; i < taskCount; i++) {
         const val = getEffectiveTaskValue(student, i);
@@ -1960,12 +2312,30 @@
       const effectiveUas = !isNaN(uasPerbaikan) ? uasPerbaikan : (!isNaN(uasAsli) ? uasAsli : 0);
       const hasUas = !isNaN(uasPerbaikan) || !isNaN(uasAsli);
 
-      let finalScore = 0;
-      if (filledTasks > 0 && hasUas) finalScore = (avgTask * 0.6) + (effectiveUas * 0.4);
-      else if (filledTasks > 0) finalScore = avgTask;
-      else if (hasUas) finalScore = effectiveUas;
+      const { taskWeight, uasWeight } = getClassWeights(cls || getActiveClass());
+      const totalWeight = taskWeight + uasWeight;
 
-      return { avgTask: avgTask.toFixed(1), effectiveUas: hasUas ? effectiveUas : '-', finalScore: finalScore.toFixed(1), finalNumeric: finalScore };
+      let finalScore = 0;
+      if (filledTasks > 0 && hasUas) {
+        if (totalWeight > 0) {
+          finalScore = ((avgTask * taskWeight) + (effectiveUas * uasWeight)) / totalWeight;
+        } else {
+          finalScore = (avgTask + effectiveUas) / 2;
+        }
+      } else if (filledTasks > 0) {
+        finalScore = avgTask;
+      } else if (hasUas) {
+        finalScore = effectiveUas;
+      }
+
+      return {
+        avgTask: avgTask.toFixed(1),
+        effectiveUas: hasUas ? effectiveUas : '-',
+        finalScore: finalScore.toFixed(1),
+        finalNumeric: finalScore,
+        taskWeight,
+        uasWeight
+      };
     }
 
     function getRaporPredicate(scoreNum) {
@@ -1982,7 +2352,7 @@
       period.classes.forEach(cls => {
         totalStudents += cls.students.length;
         cls.students.forEach(st => {
-          const sc = calculateStudentScores(st, cls.taskNames.length);
+          const sc = calculateStudentScores(st, cls.taskNames.length, cls);
           if (sc.finalNumeric > 0) { totalScoreSum += sc.finalNumeric; scoredStudents++; }
         });
       });
@@ -2004,9 +2374,10 @@
         : period.classes.map(cls => {
             let clsSum = 0, clsCount = 0;
             cls.students.forEach(st => {
-              const sc = calculateStudentScores(st, cls.taskNames.length);
+              const sc = calculateStudentScores(st, cls.taskNames.length, cls);
               if (sc.finalNumeric > 0) { clsSum += sc.finalNumeric; clsCount++; }
             });
+            const { taskWeight, uasWeight } = getClassWeights(cls);
             return `
               <div onclick="currentClassId='${cls.id}';switchMainView('reguler')" class="p-4 rounded-xl border border-slate-200 hover:border-indigo-400 cursor-pointer">
                 <div class="flex items-center justify-between mb-1">
@@ -2014,7 +2385,7 @@
                   <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100">${cls.students.length} Siswa</span>
                 </div>
                 <div class="flex justify-between text-xs text-slate-500">
-                  <span>${cls.taskNames.length} Tugas</span>
+                  <span>${cls.taskNames.length} Tugas (${taskWeight}% : ${uasWeight}%)</span>
                   <span>Rata-rata: <b>${clsCount > 0 ? (clsSum / clsCount).toFixed(1) : '-'}</b></span>
                 </div>
               </div>`;
@@ -2232,8 +2603,8 @@
           i + 1, j.date, j.className, j.meeting || '-', j.topic,
           j.objective || '-', j.status || 'Tercapai', j.reflection || '-'
         ]),
-        styles: { font: 'times', fontSize: 12, cellPadding: 2.5 },
-        headStyles: { font: 'times', fontSize: 12 }
+        styles: { font: 'times', fontSize: 11, cellPadding: 2.5 },
+        headStyles: { font: 'times', fontSize: 11 }
       });
       drawPdfSignature(doc);
       doc.save(`Jurnal_Mengajar_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
@@ -2378,9 +2749,7 @@
       refreshAllUI();
     }
 
-    // =========================================================================
-    // KELAS REGULER: NILAI ASLI & PERBAIKAN BERSEBELAHAN
-    // =========================================================================
+    // KELAS REGULER: BOBOT PERSENTASE MANUAL + NILAI ASLI & PERBAIKAN
     function renderClassPills() {
       const period = getActivePeriod();
       const container = el('classPillsContainer');
@@ -2430,6 +2799,35 @@
       renderGradesTable();
     }
 
+    function updateClassWeights(which, rawVal) {
+      const cls = getActiveClass();
+      if (!cls) return;
+      const val = Math.max(0, Math.min(100, parseFloat(rawVal) || 0));
+      if (which === 'task') {
+        cls.taskWeight = val;
+        cls.uasWeight = Math.max(0, 100 - val);
+      } else {
+        cls.uasWeight = val;
+        cls.taskWeight = Math.max(0, 100 - val);
+      }
+      saveDatabase();
+      renderGradesTable();
+    }
+
+    function renderWeightControls(cls) {
+      const { taskWeight, uasWeight } = getClassWeights(cls);
+      if (el('taskWeightInput')) el('taskWeightInput').value = taskWeight;
+      if (el('uasWeightInput')) el('uasWeightInput').value = uasWeight;
+      const total = taskWeight + uasWeight;
+      const badge = el('weightTotalBadge');
+      if (badge) {
+        badge.textContent = `Total: ${total}%`;
+        badge.className = total === 100
+          ? 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+          : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
     function renderActiveClassContent() {
       const cls = getActiveClass();
       if (!cls) return;
@@ -2444,10 +2842,11 @@
       return cls.students.filter(s => !q || s.name.toLowerCase().includes(q) || (s.nis || '').toLowerCase().includes(q));
     }
 
-    // Kolom Perbaikan ditempatkan bersebelahan langsung dengan kolom Asli tiap tugas & UAS
     function renderGradesTable() {
       const cls = getActiveClass();
       if (!cls) return;
+      renderWeightControls(cls);
+      const { taskWeight, uasWeight } = getClassWeights(cls);
       const taskCount = cls.taskNames.length;
       setText('taskCountBadge', `${taskCount} / 15`);
       setText('remedialColsLabel', showRemedialColumns ? 'Sembunyikan Kolom Perbaikan' : 'Tampilkan Kolom Perbaikan');
@@ -2464,12 +2863,12 @@
         }
       });
 
-      headHtml += `<th class="py-2.5 px-2 text-center border-l border-slate-200 bg-indigo-50/70" rowspan="${showRemedialColumns ? 2 : 1}">Rata Tugas</th>`;
+      headHtml += `<th class="py-2.5 px-2 text-center border-l border-slate-200 bg-indigo-50/70" rowspan="${showRemedialColumns ? 2 : 1}">Rata Tugas<br><span class="text-[10px] font-bold text-indigo-700">(${taskWeight}%)</span></th>`;
 
       if (showRemedialColumns) {
-        headHtml += `<th colspan="2" class="py-1.5 px-1 text-center border-l border-slate-200">UAS</th>`;
+        headHtml += `<th colspan="2" class="py-1.5 px-1 text-center border-l border-slate-200">UAS <span class="text-[10px] text-indigo-700">(${uasWeight}%)</span></th>`;
       } else {
-        headHtml += `<th class="py-2.5 px-2 text-center border-l border-slate-200 min-w-[74px]">UAS</th>`;
+        headHtml += `<th class="py-2.5 px-2 text-center border-l border-slate-200 min-w-[74px]">UAS<br><span class="text-[10px] font-bold text-indigo-700">(${uasWeight}%)</span></th>`;
       }
 
       headHtml += `<th class="py-2.5 px-3 text-center border-l border-slate-200 bg-emerald-50/70" rowspan="${showRemedialColumns ? 2 : 1}">Nilai Akhir</th>
@@ -2494,7 +2893,7 @@
       setHtml('gradesTableBody', students.length === 0
         ? `<tr><td colspan="${totalCols}" class="py-8 text-center text-slate-400">Belum ada siswa.</td></tr>`
         : students.map((st, idx) => {
-            const sc = calculateStudentScores(st, taskCount);
+            const sc = calculateStudentScores(st, taskCount, cls);
             let taskCells = '';
             for (let i = 0; i < taskCount; i++) {
               const raw = st.tasks?.[i] ?? '';
@@ -2524,6 +2923,7 @@
               <td class="py-2 px-3 text-right whitespace-nowrap"><button type="button" onclick="openEditStudentModal('${st.id}')" class="text-indigo-600 font-medium mr-2">Edit</button><button type="button" onclick="deleteStudent('${st.id}')" class="text-rose-600 font-medium">Hapus</button></td>
             </tr>`;
           }).join(''));
+      refreshIconsSafe();
     }
 
     function updateStudentTaskScore(stId, idx, val) {
@@ -2617,12 +3017,17 @@
     function renderRaporTable() {
       const cls = getActiveClass(); if (!cls) return;
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
+      const { taskWeight, uasWeight } = getClassWeights(cls);
       if (el('classKkmInput')) el('classKkmInput').value = kkm;
+      setText('raporWeightInfoText', `Bobot Aktif: Tugas ${taskWeight}% • UAS ${uasWeight}%`);
+      setText('raporThAvgTask', `Rata Tugas (${taskWeight}%)`);
+      setText('raporThUas', `Nilai UAS (${uasWeight}%)`);
+
       const students = getFilteredStudents(cls);
       setHtml('raporTableBody', students.length === 0
         ? `<tr><td colspan="10" class="py-8 text-center text-slate-400">Belum ada siswa di kelas ini.</td></tr>`
         : students.map((st, idx) => {
-            const sc = calculateStudentScores(st, cls.taskNames.length);
+            const sc = calculateStudentScores(st, cls.taskNames.length, cls);
             const pred = getRaporPredicate(sc.finalNumeric);
             const tuntas = sc.finalNumeric >= kkm;
             const h = st.hadir || 0, s = st.sakit || 0, i = st.izin || 0, a = st.alpa || 0;
@@ -2644,7 +3049,7 @@
     function buildRaporDocForStudent(doc, cls, st, startNewPage = false) {
       if (startNewPage) doc.addPage();
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
-      const sc = calculateStudentScores(st, cls.taskNames.length);
+      const sc = calculateStudentScores(st, cls.taskNames.length, cls);
       const pred = getRaporPredicate(sc.finalNumeric);
       const tuntas = sc.finalNumeric >= kkm;
 
@@ -2662,8 +3067,8 @@
         const rem = st.remedialTasks?.[i];
         return [tName, isNaN(eff) ? '-' : eff, rem !== undefined && rem !== '' ? `Perbaikan: ${rem}` : 'Nilai Awal'];
       });
-      taskRows.push(['Rata-rata Tugas', sc.avgTask, 'Bobot 60%']);
-      taskRows.push(['Nilai UAS', sc.effectiveUas, 'Bobot 40%']);
+      taskRows.push(['Rata-rata Tugas', sc.avgTask, `Bobot ${sc.taskWeight}%`]);
+      taskRows.push(['Nilai UAS', sc.effectiveUas, `Bobot ${sc.uasWeight}%`]);
       taskRows.push(['NILAI RAPOR AKHIR', sc.finalScore, `Predikat ${pred.grade} (${pred.desc})`]);
 
       doc.autoTable({
@@ -2691,19 +3096,20 @@
       const st = cls?.students.find(s => s.id === stId);
       if (!cls || !st) return;
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
-      const sc = calculateStudentScores(st, cls.taskNames.length);
+      const sc = calculateStudentScores(st, cls.taskNames.length, cls);
       const pred = getRaporPredicate(sc.finalNumeric);
       const tuntas = sc.finalNumeric >= kkm;
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
+      const plainKop = getKopPlainLines(sp);
 
       setHtml('raporPreviewContent', `
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            ${sp.agencyLogo ? `<img src="${sp.agencyLogo}" alt="Logo Instansi" class="w-10 h-10 object-contain bg-white rounded-lg border p-1" />` : ''}
-            ${sp.schoolLogo ? `<img src="${sp.schoolLogo}" alt="Logo Sekolah" class="w-10 h-10 object-contain bg-white rounded-lg border p-1" />` : ''}
+            ${sp.agencyLogo ? `<img src="${sp.agencyLogo}" alt="Logo Kiri" class="w-10 h-10 object-contain bg-white rounded-lg border p-1" />` : ''}
+            ${sp.schoolLogo ? `<img src="${sp.schoolLogo}" alt="Logo Kanan" class="w-10 h-10 object-contain bg-white rounded-lg border p-1" />` : ''}
             <div>
-              <p class="font-bold text-slate-900 text-sm">${escapeHtml((sp.schoolName || 'Sekolah / Madrasah').split('\n')[0])}</p>
-              <p class="text-[11px] text-slate-500">${escapeHtml(cls.name)} • TA ${escapeHtml(appState.activeYear)} Sem ${escapeHtml(appState.activeSemester)}</p>
+              <p class="font-bold text-slate-900 text-sm">${escapeHtml(plainKop[1] || plainKop[0] || 'Sekolah / Madrasah')}</p>
+              <p class="text-[11px] text-slate-500">${escapeHtml(cls.name)} • TA ${escapeHtml(appState.activeYear)} Sem ${escapeHtml(appState.activeSemester)} • Bobot ${sc.taskWeight}%:${sc.uasWeight}%</p>
             </div>
           </div>
           <span class="px-2.5 py-1 rounded-full font-bold text-xs ${tuntas ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${tuntas ? 'TUNTAS' : 'REMEDIAL'}</span>
@@ -2711,8 +3117,8 @@
         <div class="grid grid-cols-2 gap-2 bg-white p-3 rounded-xl border border-slate-200">
           <div><b>Nama:</b> ${escapeHtml(st.name)}</div>
           <div><b>NIS:</b> ${escapeHtml(st.nis || '-')}</div>
-          <div><b>Rata Tugas:</b> ${sc.avgTask}</div>
-          <div><b>UAS:</b> ${sc.effectiveUas}</div>
+          <div><b>Rata Tugas (${sc.taskWeight}%):</b> ${sc.avgTask}</div>
+          <div><b>UAS (${sc.uasWeight}%):</b> ${sc.effectiveUas}</div>
           <div><b>Nilai Rapor:</b> <b class="text-indigo-700">${sc.finalScore}</b> (Predikat <b>${pred.grade}</b>)</div>
           <div><b>Absensi (H/S/I/A):</b> ${st.hadir || 0}/${st.sakit || 0}/${st.izin || 0}/${st.alpa || 0}</div>
         </div>
@@ -2785,7 +3191,7 @@
       setHtml('parentRecapList', students.length === 0
         ? `<p class="text-xs text-slate-400 col-span-full py-6 text-center">Belum ada siswa.</p>`
         : students.map(st => {
-            const sc = calculateStudentScores(st, cls.taskNames.length);
+            const sc = calculateStudentScores(st, cls.taskNames.length, cls);
             const pred = getRaporPredicate(sc.finalNumeric);
             const tuntas = sc.finalNumeric >= kkm;
             const stLogs = cls.behaviorLogs.filter(l => l.studentId === st.id);
@@ -2806,13 +3212,14 @@
 
     function formatParentRecapText(cls, st, sc, pred, tuntas, stLogs) {
       const sp = appState.schoolProfile || createDefaultSchoolProfile();
-      const firstSchool = (sp.schoolName || '').split('\n')[0].trim();
+      const plainKop = getKopPlainLines(sp);
+      const firstSchool = plainKop[1] || plainKop[0] || '';
       const lines = [
         `*Ringkasan Perkembangan Siswa*`,
         firstSchool ? `Sekolah: ${firstSchool}` : null,
         `Nama: ${st.name} (${cls.name})`,
         `Periode: TA ${appState.activeYear} Sem ${appState.activeSemester}`,
-        `Rata Tugas: ${sc.avgTask} | UAS: ${sc.effectiveUas} | Nilai Akhir: *${sc.finalScore}* (${pred.grade} - ${tuntas ? 'Tuntas' : 'Perlu Remedial'})`,
+        `Rata Tugas (${sc.taskWeight}%): ${sc.avgTask} | UAS (${sc.uasWeight}%): ${sc.effectiveUas} | Nilai Akhir: *${sc.finalScore}* (${pred.grade} - ${tuntas ? 'Tuntas' : 'Perlu Remedial'})`,
         `Kehadiran: Hadir ${st.hadir || 0}, Sakit ${st.sakit || 0}, Izin ${st.izin || 0}, Alpa ${st.alpa || 0}`,
         st.raporNote ? `Catatan Guru: ${st.raporNote}` : null,
         stLogs.length > 0 ? `Catatan Perilaku (${stLogs.length}): ${stLogs.slice(0, 2).map(l => `[${l.type}] ${l.note}`).join('; ')}` : `Catatan Perilaku: Baik / Tidak ada catatan khusus.`
@@ -2856,7 +3263,7 @@
       const st = cls?.students.find(s => s.id === stId);
       if (!cls || !st) return;
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
-      const sc = calculateStudentScores(st, cls.taskNames.length);
+      const sc = calculateStudentScores(st, cls.taskNames.length, cls);
       const pred = getRaporPredicate(sc.finalNumeric);
       const tuntas = sc.finalNumeric >= kkm;
       const stLogs = (cls.behaviorLogs || []).filter(l => l.studentId === st.id);
@@ -2870,7 +3277,7 @@
       if (!cls || cls.students.length === 0) return;
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
       const allText = cls.students.map(st => {
-        const sc = calculateStudentScores(st, cls.taskNames.length);
+        const sc = calculateStudentScores(st, cls.taskNames.length, cls);
         const pred = getRaporPredicate(sc.finalNumeric);
         const tuntas = sc.finalNumeric >= kkm;
         const stLogs = (cls.behaviorLogs || []).filter(l => l.studentId === st.id);
@@ -2901,7 +3308,7 @@
       const name = (el('classNameInput')?.value || '').trim(); if (!name) return;
       const period = getActivePeriod();
       if ((el('classModalMode')?.value || 'add') === 'add') {
-        const nc = { id: 'cls_' + Date.now(), name, kkm: 75, taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'], students: [], behaviorLogs: [] };
+        const nc = { id: 'cls_' + Date.now(), name, kkm: 75, taskWeight: 60, uasWeight: 40, taskNames: ['Tugas 1', 'Tugas 2', 'Tugas 3'], students: [], behaviorLogs: [] };
         period.classes.push(nc); currentClassId = nc.id;
       } else {
         const cls = getActiveClass(); if (cls) cls.name = name;
@@ -2963,9 +3370,7 @@
       saveDatabase(); refreshAllUI();
     }
 
-    // =========================================================================
-    // EKSPOR KELAS DENGAN PILIHAN NILAI PERBAIKAN
-    // =========================================================================
+    // EKSPOR KELAS DENGAN PILIHAN NILAI PERBAIKAN & BOBOT PERSENTASE
     function openExportOptionsModal(targetType) {
       const cls = getActiveClass();
       if (!cls) return;
@@ -3010,9 +3415,10 @@
       const cls = getActiveClass(); if (!cls) return;
       const wb = XLSX.utils.book_new();
       const kkm = typeof cls.kkm === 'number' ? cls.kkm : 75;
+      const { taskWeight, uasWeight } = getClassWeights(cls);
 
       const taskHeaders = [];
-      cls.taskNames.forEach((t, idx) => {
+      cls.taskNames.forEach((t) => {
         if (mode === 'all') {
           taskHeaders.push(`${t} (Asli)`, `${t} (Perbaikan)`);
         } else if (mode === 'include') {
@@ -3023,13 +3429,13 @@
       });
 
       const uasHeaders = mode === 'all'
-        ? ['UAS (Asli)', 'UAS (Perbaikan)']
-        : (mode === 'include' ? ['UAS', 'UAS (Perbaikan)'] : ['UAS']);
+        ? [`UAS Asli (${uasWeight}%)`, `UAS Perbaikan`]
+        : (mode === 'include' ? [`UAS (${uasWeight}%)`, 'UAS (Perbaikan)'] : [`UAS (${uasWeight}%)`]);
 
-      const headers = ['No', 'Nama Siswa', 'NIS', ...taskHeaders, 'Rata Tugas', ...uasHeaders, 'Nilai Akhir', 'Predikat', 'Ketuntasan', 'H', 'S', 'I', 'A', 'Catatan Rapor'];
+      const headers = ['No', 'Nama Siswa', 'NIS', ...taskHeaders, `Rata Tugas (${taskWeight}%)`, ...uasHeaders, 'Nilai Akhir', 'Predikat', 'Ketuntasan', 'H', 'S', 'I', 'A', 'Catatan Rapor'];
 
       const rows = cls.students.map((st, idx) => {
-        const sc = calculateStudentScores(st, cls.taskNames.length);
+        const sc = calculateStudentScores(st, cls.taskNames.length, cls);
         const pred = getRaporPredicate(sc.finalNumeric);
         const tCols = [];
         cls.taskNames.forEach((_, i) => {
@@ -3061,7 +3467,7 @@
       appendSheetWithKop(
         wb, cls.name,
         `REKAP NILAI, ABSENSI & RAPOR - ${cls.name.toUpperCase()}`,
-        `${modeLabel} | KKTP/KKM: ${kkm} | Jumlah Siswa: ${cls.students.length}`,
+        `${modeLabel} | Bobot Tugas ${taskWeight}% : UAS ${uasWeight}% | KKTP: ${kkm} | Siswa: ${cls.students.length}`,
         headers, rows
       );
       XLSX.writeFile(wb, `${cls.name.replace(/\s+/g, '_')}_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.xlsx`);
@@ -3071,6 +3477,7 @@
       const cls = getActiveClass(); if (!cls) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape' });
+      const { taskWeight, uasWeight } = getClassWeights(cls);
 
       const taskHeaders = [];
       cls.taskNames.forEach((t) => {
@@ -3080,17 +3487,17 @@
       });
 
       const uasHeaders = mode === 'all'
-        ? ['UAS\nAsli', 'UAS\nPerb.']
-        : (mode === 'include' ? ['UAS', 'UAS\nPerb.'] : ['UAS']);
+        ? [`UAS\nAsli`, `UAS\nPerb.`]
+        : (mode === 'include' ? [`UAS\n(${uasWeight}%)`, 'UAS\nPerb.'] : [`UAS\n(${uasWeight}%)`]);
 
       const modeLabel = mode === 'all' ? 'Semua (Asli & Perbaikan)' : (mode === 'include' ? 'Termasuk Nilai Perbaikan' : 'Tanpa Kolom Perbaikan');
-      const startY = drawPdfKopHeader(doc, `REKAP NILAI & ABSENSI - ${cls.name.toUpperCase()}`, `${modeLabel} | Siswa: ${cls.students.length}`);
+      const startY = drawPdfKopHeader(doc, `REKAP NILAI & ABSENSI - ${cls.name.toUpperCase()}`, `${modeLabel} | Bobot Tugas ${taskWeight}% : UAS ${uasWeight}% | Siswa: ${cls.students.length}`);
 
       doc.autoTable({
         startY,
-        head: [['No', 'Nama Siswa', ...taskHeaders, 'Rata', ...uasHeaders, 'Nilai Akhir', 'H/S/I/A']],
+        head: [['No', 'Nama Siswa', ...taskHeaders, `Rata\n(${taskWeight}%)`, ...uasHeaders, 'Nilai Akhir', 'H/S/I/A']],
         body: cls.students.map((st, i) => {
-          const sc = calculateStudentScores(st, cls.taskNames.length);
+          const sc = calculateStudentScores(st, cls.taskNames.length, cls);
           const tVals = [];
           cls.taskNames.forEach((_, ti) => {
             const asli = st.tasks?.[ti] ?? '-';
@@ -3107,16 +3514,14 @@
 
           return [i + 1, st.name, ...tVals, sc.avgTask, ...uVals, sc.finalScore, `${st.hadir || 0}/${st.sakit || 0}/${st.izin || 0}/${st.alpa || 0}`];
         }),
-        styles: { font: 'times', fontSize: 12, cellPadding: 2 },
-        headStyles: { font: 'times', fontSize: 12 }
+        styles: { font: 'times', fontSize: 11, cellPadding: 2 },
+        headStyles: { font: 'times', fontSize: 11 }
       });
       drawPdfSignature(doc);
       doc.save(`${cls.name.replace(/\s+/g, '_')}_${appState.activeYear.replace('/', '-')}_Sem${appState.activeSemester}.pdf`);
     }
 
-    // =========================================================================
-    // EKSTRAKURIKULER MADING: PORTOFOLIO KESELURUHAN & PER SISWA
-    // =========================================================================
+    // EKSTRAKURIKULER MADING
     function switchMadingSubTab(tab) {
       madingSubTab = tab === 'portfolio' ? 'portfolio' : 'roster';
       if (el('madingPanel-roster')) el('madingPanel-roster').classList.toggle('hidden', madingSubTab !== 'roster');
@@ -3415,7 +3820,13 @@
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           const out = el(imgId);
-          if (out) { out.src = canvas.toDataURL('image/jpeg', 0.72); out.classList.remove('hidden'); }
+          if (out) {
+            out.src = canvas.toDataURL('image/png');
+            out.classList.remove('hidden');
+            if (imgId === 'agencyLogoPreview' || imgId === 'schoolLogoPreview' || imgId === 'kopBannerPreview') {
+              updateKopLivePreview();
+            }
+          }
         };
         img.src = e.target.result;
       };
@@ -3435,41 +3846,47 @@
       openModal('imageLightboxModal');
     }
 
-    function formatDateIndo(str) {
-      if (!str) return '-';
-      const d = new Date(str + 'T00:00:00');
-      return isNaN(d) ? str : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
     function openModal(id) {
-      const node = el(id);
-      if (node) { node.classList.remove('hidden'); node.classList.add('flex'); }
+      const m = el(id);
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
     }
 
     function closeModal(id) {
-      const node = el(id);
-      if (node) { node.classList.add('hidden'); node.classList.remove('flex'); }
+      const m = el(id);
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function formatDateIndo(iso) {
+      if (!iso) return '-';
+      const p = iso.split('-'); if (p.length !== 3) return iso;
+      const m = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      return `${p[2]} ${m[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function refreshAllUI() {
       renderPeriodControls();
-      if (currentMainView === 'dashboard') renderDashboard();
-      else if (currentMainView === 'reguler') { renderClassPills(); renderActiveClassContent(); switchClassSubTab(currentClassSubTab); }
+      renderDashboard();
+      if (currentMainView === 'reguler') { renderClassPills(); switchClassSubTab(currentClassSubTab); }
       else if (currentMainView === 'jurnal') renderJournalView();
       else if (currentMainView === 'calendar') renderCalendarView();
-      else if (currentMainView === 'mading') { renderMadingView(); switchMadingSubTab(madingSubTab); }
-      updateStorageIndicator();
+      else if (currentMainView === 'mading') {
+        if (el('madingPanel-roster')) el('madingPanel-roster').classList.toggle('hidden', madingSubTab !== 'roster');
+        if (el('madingPanel-portfolio')) el('madingPanel-portfolio').classList.toggle('hidden', madingSubTab !== 'portfolio');
+        renderMadingView();
+      }
       refreshIconsSafe();
     }
 
-    loadDatabase();
-    switchMainView('dashboard');
-    if (driveWebhookUrl) pullFromDrive(false);
-    else setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadDatabase();
+      switchMainView('dashboard');
+      if (driveWebhookUrl) await pullFromDrive(false);
+      else setSyncStatus('idle', 'Lokal saja (belum hubungkan Drive)');
+    });
   </script>
 </body>
 </html>
